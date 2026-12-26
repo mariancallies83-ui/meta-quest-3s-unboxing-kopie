@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halden Quad Unboxing</title>
+<meta name="claude:search" content="Interaktives Unboxing eines erfundenen VR-Headsets namens Halden Quad mit vier Linsen. Man dreht die blaue 3D-Verpackung, zieht das Siegel ab, hebt den Deckel und nimmt Headset, Controller und Zubehör einzeln heraus. Auspacken, Unboxing-Simulation, VR-Brille, Produktverpackung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: links die Bühne mit der drehbaren 3D-Schachtel, rechts die Schrittliste und das zuletzt Ausgepackte. Ein Thema, Fotostudio-Look. */
+:root{
+  color-scheme: light;
+  --studio:#e6e9ef;      /* Hintergrund, kühles Studiograu */
+  --paper:#f7f8fa;       /* Flächen */
+  --ink:#161922;         /* Text */
+  --muted:#5b6170;       /* Nebentext */
+  --cobalt:#1f3fd6;      /* Verpackung, Akzent */
+  --signal:#ff6a2b;      /* Siegel, nächster Schritt */
+  --graphite:#2a2e37;    /* Gerät */
+  --pulp:#d6d2c9;        /* Einlage aus Faserguss */
+  --line:#cfd4de;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--studio);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+
+.page{max-width:1120px;margin:0 auto;padding:20px 16px 32px;display:grid;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.05;margin:0;letter-spacing:-.02em;text-wrap:balance}
+header p{margin:0;color:var(--muted)}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Bühne ---------- */
+.stage{position:relative;height:540px;border-radius:20px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(120% 80% at 50% 108%,#c6ccd8 0,#dfe3ea 45%,#f1f3f6 100%)}
+.stage.dragging{cursor:grabbing}
+@media (max-width:820px){.stage{height:430px}}
+.hint{position:absolute;left:16px;top:14px;margin:0;font-size:.85rem;color:var(--muted)}
+.say{position:absolute;left:16px;right:16px;bottom:14px;margin:0;text-align:center;font-weight:600;min-height:1.5em}
+.scaler{position:absolute;left:50%;top:54%;width:0;height:0;transform:scale(var(--s,1))}
+.persp{position:absolute;width:0;height:0;perspective:1300px;transform-style:preserve-3d}
+.world{position:absolute;width:0;height:0;transform-style:preserve-3d;transform:rotateX(var(--rx,-18deg)) rotateY(var(--ry,-30deg))}
+.world.ease{transition:transform 1s cubic-bezier(.3,.7,.2,1)}
+.group{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.face{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2)}
+.shadow{--w:520px;--h:420px;transform:rotateX(90deg) translateZ(-86px);background:radial-gradient(closest-side,rgba(20,26,45,.34),rgba(20,26,45,0) 100%);pointer-events:none}
+
+/* Deckel */
+.lid{transition:transform 1.15s cubic-bezier(.4,0,.2,1)}
+.lid .face{backface-visibility:hidden;background:var(--cobalt);color:#fff;overflow:hidden;transition:opacity .45s .65s;border:1px solid #1a35b6}
+.lid .f-front{transform:translateZ(124px)}
+.lid .f-back{transform:rotateY(180deg) translateZ(124px)}
+.lid .f-left{transform:rotateY(-90deg) translateZ(174px);background:#1a37c0}
+.lid .f-right{transform:rotateY(90deg) translateZ(174px);background:#1a37c0}
+.lid .f-top{transform:rotateX(90deg) translateZ(87px);background:#2546e2}
+.box.lid-off .lid{transform:translateY(-520px) rotateZ(-5deg);pointer-events:none}
+.box.lid-off .lid .face{opacity:0}
+.box.seal-off:not(.lid-off) .lid{cursor:pointer}
+
+.art-front{position:absolute;inset:0;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.brand{font-family:var(--display);font-weight:500;font-size:13px;letter-spacing:.22em;text-transform:uppercase}
+.art-front svg{position:absolute;left:65%;top:47%;width:196px;transform:translate(-50%,-50%);filter:drop-shadow(0 10px 12px rgba(5,10,50,.45))}
+.name{font-family:var(--display);font-weight:800;font-size:40px;line-height:.9;letter-spacing:-.03em;margin-bottom:26px}
+.chip{position:absolute;right:14px;top:14px;border:1.5px solid rgba(255,255,255,.8);border-radius:99px;padding:1px 9px;font-size:11px;font-weight:600}
+.seal{position:absolute;left:0;right:0;bottom:0;height:27px;border:0;background:var(--signal);color:#2a1206;font-weight:600;font-size:11px;letter-spacing:.14em;text-align:right;padding:0 14px;
+  background-image:repeating-linear-gradient(90deg,transparent 0 10px,rgba(0,0,0,.09) 10px 11px);transition:transform .7s cubic-bezier(.5,0,.3,1)}
+.box.seal-off .seal{transform:translateX(105%);pointer-events:none}
+.art-side{position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:12px}
+.art-side b{font-family:var(--display);font-weight:800;font-size:27px;line-height:1;letter-spacing:-.02em}
+.art-side ul{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.art-top{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:18px;gap:8px}
+.dots{display:flex;gap:7px}
+.dots i{width:16px;height:16px;border-radius:50%;background:#fff}
+.art-top span{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-.02em;line-height:1}
+
+/* Unterteil */
+.base{transform:translateY(55px)}
+.base .wall{background:#eceae4;border:1px solid #c9c5bb}
+.base .w-front{transform:translateZ(120px)}
+.base .w-back{transform:rotateY(180deg) translateZ(120px)}
+.base .w-left{transform:rotateY(-90deg) translateZ(170px);background:#dedbd3}
+.base .w-right{transform:rotateY(90deg) translateZ(170px);background:#dedbd3}
+.tray{--w:338px;--h:238px;transform:rotateX(90deg) translateZ(20px);background:var(--pulp);transform-style:preserve-3d;
+  background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.4px);background-size:7px 7px}
+.well{position:absolute;border-radius:26px;background:#bdb8ad;box-shadow:inset 0 5px 9px rgba(0,0,0,.28)}
+.item{position:absolute;border:0;background:none;padding:0;transition:transform .75s cubic-bezier(.3,.7,.2,1),opacity .35s .4s;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
+.item svg{display:block;width:100%;height:100%}
+.item.taken{transform:translateZ(190px) scale(1.15);opacity:0;pointer-events:none}
+.item:not(.taken):hover{transform:translateZ(10px)}
+.accbox{background:#f2efe8;border-radius:8px;border:1px solid #b9b4a8;display:grid;place-items:center;font-size:10px;font-weight:600;line-height:1.3;color:#3d3a33;text-align:center}
+.accbox::before{content:"";position:absolute;left:50%;top:0;width:34px;height:10px;margin-left:-17px;border-radius:0 0 10px 10px;background:var(--cobalt)}
+.cover{position:absolute;inset:3px;border:0;border-radius:4px;background:#fbfaf7;transform:translateZ(7px);box-shadow:0 2px 5px rgba(0,0,0,.2);
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 30px;gap:6px;text-align:left;
+  transition:transform .9s cubic-bezier(.4,0,.2,1),opacity .4s .5s}
+.cover b{font-family:var(--display);font-weight:800;font-size:44px;line-height:.9;letter-spacing:-.03em;color:var(--cobalt)}
+.cover span{font-size:13px;color:var(--muted)}
+.cover::after{content:"";position:absolute;right:0;top:50%;width:18px;height:46px;margin-top:-23px;border-radius:23px 0 0 23px;background:var(--pulp)}
+.box.cover-off .cover{transform:translateZ(200px) translateX(120px) rotateZ(8deg);opacity:0;pointer-events:none}
+
+/* ---------- Seitenleiste ---------- */
+.panel{display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-family:var(--display);font-weight:700;font-size:1.15rem;margin:0 0 10px;letter-spacing:-.01em}
+.go{width:100%;border:0;border-radius:12px;background:var(--cobalt);color:#fff;font-weight:600;font-size:1.05rem;padding:14px 16px;transition:background .15s}
+.go:hover{background:#1733b4}
+.steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:2px;counter-reset:n}
+.steps li{counter-increment:n;display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;color:var(--muted)}
+.steps li::before{content:counter(n);flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.78rem;font-weight:600;font-variant-numeric:tabular-nums}
+.steps li.done{color:var(--ink)}
+.steps li.done::before{content:"✓";background:var(--ink);border-color:var(--ink);color:#fff}
+.steps li.next{background:#fff;color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--signal)}
+.steps li.next::before{border-color:var(--signal);color:#b53e0a}
+.reset{border:0;background:none;padding:6px 0 0;color:var(--muted);text-decoration:underline;font-size:.9rem}
+.show{display:grid;gap:10px}
+.show .pic{height:170px;border-radius:12px;background:linear-gradient(#eef0f4,#dde1e9);display:grid;place-items:center;overflow:hidden}
+.show .pic svg{max-width:78%;max-height:140px;filter:drop-shadow(0 10px 10px rgba(20,26,45,.28))}
+.show h3{font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1.1;margin:0;letter-spacing:-.02em}
+.show p{margin:0;max-width:60ch}
+.show dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:.92rem}
+.show dt{color:var(--muted)}
+.show dd{margin:0;font-variant-numeric:tabular-nums}
+footer{color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#434957"/><stop offset=".55" stop-color="#2a2e37"/><stop offset="1" stop-color="#1c1f26"/></linearGradient>
+    <radialGradient id="gLens" cx=".38" cy=".34" r=".8"><stop offset="0" stop-color="#31406e"/><stop offset=".45" stop-color="#0b0e18"/><stop offset="1" stop-color="#020306"/></radialGradient>
+    <symbol id="headset" viewBox="0 0 400 200">
+      <path d="M118 46 Q200 -8 282 46" fill="none" stroke="#1f3fd6" stroke-width="17" stroke-linecap="round"/>
+      <rect x="2" y="78" width="80" height="44" rx="14" fill="#1f3fd6"/>
+      <rect x="318" y="78" width="80" height="44" rx="14" fill="#1f3fd6"/>
+      <rect x="50" y="34" width="300" height="138" rx="64" fill="url(#gBody)"/>
+      <path d="M166 172 q34 -30 68 0z" fill="#14161b"/>
+      <rect x="76" y="70" width="248" height="64" rx="32" fill="#07080c"/>
+      <rect x="76" y="70" width="248" height="64" rx="32" fill="none" stroke="#4b5262" stroke-width="1.5"/>
+      <g id="lensrow">
+        <g><circle cx="116" cy="102" r="21" fill="#3a4050"/><circle cx="116" cy="102" r="17" fill="url(#gLens)"/><circle cx="110" cy="96" r="3" fill="#fff" opacity=".85"/></g>
+        <g><circle cx="172" cy="102" r="21" fill="#3a4050"/><circle cx="172" cy="102" r="17" fill="url(#gLens)"/><circle cx="166" cy="96" r="3" fill="#fff" opacity=".85"/></g>
+        <g><circle cx="228" cy="102" r="21" fill="#3a4050"/><circle cx="228" cy="102" r="17" fill="url(#gLens)"/><circle cx="222" cy="96" r="3" fill="#fff" opacity=".85"/></g>
+        <g><circle cx="284" cy="102" r="21" fill="#3a4050"/><circle cx="284" cy="102" r="17" fill="url(#gLens)"/><circle cx="278" cy="96" r="3" fill="#fff" opacity=".85"/></g>
+      </g>
+      <circle cx="200" cy="52" r="3.5" fill="#ff6a2b"/>
+    </symbol>
+    <symbol id="ctrl" viewBox="0 0 100 140">
+      <rect x="33" y="52" width="36" height="84" rx="18" fill="#22252d"/>
+      <rect x="44" y="96" width="14" height="30" rx="7" fill="#1f3fd6"/>
+      <circle cx="50" cy="42" r="36" fill="url(#gBody)"/>
+      <circle cx="40" cy="40" r="13" fill="#0b0d12"/><circle cx="40" cy="40" r="8" fill="#3a4050"/>
+      <circle cx="68" cy="28" r="6.5" fill="#1f3fd6"/><circle cx="67" cy="50" r="6.5" fill="#1f3fd6"/>
+    </symbol>
+    <symbol id="acc" viewBox="0 0 300 160">
+      <rect x="14" y="30" width="96" height="116" rx="6" fill="#fbfaf7" stroke="#b9b4a8" stroke-width="2"/>
+      <rect x="26" y="46" width="44" height="7" rx="3" fill="#1f3fd6"/><rect x="26" y="62" width="70" height="4" rx="2" fill="#c9c5bb"/><rect x="26" y="72" width="60" height="4" rx="2" fill="#c9c5bb"/>
+      <circle cx="176" cy="92" r="42" fill="none" stroke="#22252d" stroke-width="7"/><circle cx="176" cy="92" r="28" fill="none" stroke="#22252d" stroke-width="7"/>
+      <rect x="166" y="24" width="20" height="14" rx="3" fill="#8a909d"/>
+      <rect x="238" y="54" width="50" height="76" rx="10" fill="#2a2e37"/><rect x="250" y="38" width="6" height="18" rx="2" fill="#8a909d"/><rect x="270" y="38" width="6" height="18" rx="2" fill="#8a909d"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <header>
+    <h1>Halden Quad auspacken</h1>
+    <p>Ein erfundenes VR-Headset mit vier Linsen. Dreh die Schachtel und pack sie Schritt für Schritt aus.</p>
+  </header>
+
+  <div class="cols">
+    <div class="stage" id="stage">
+      <p class="hint">Ziehen zum Drehen · Antippen zum Auspacken</p>
+      <div class="scaler"><div class="persp"><div class="world ease" id="world">
+        <div class="face shadow"></div>
+        <div class="group box" id="box">
+
+          <div class="group base">
+            <div class="face wall w-front" style="--w:340px;--h:60px"></div>
+            <div class="face wall w-back" style="--w:340px;--h:60px"></div>
+            <div class="face wall w-left" style="--w:240px;--h:60px"></div>
+            <div class="face wall w-right" style="--w:240px;--h:60px"></div>
+            <div class="face tray">
+              <div class="well" style="left:60px;top:12px;width:218px;height:112px;border-radius:50px"></div>
+              <div class="well" style="left:16px;top:132px;width:78px;height:98px"></div>
+              <div class="well" style="left:244px;top:132px;width:78px;height:98px"></div>
+              <div class="well" style="left:104px;top:138px;width:130px;height:88px;border-radius:10px"></div>
+              <button class="item" data-act="headset" aria-label="Headset herausnehmen" style="left:64px;top:14px;width:210px;height:105px"><svg><use href="#headset"/></svg></button>
+              <button class="item" data-act="ctrlL" aria-label="Linken Controller herausnehmen" style="left:22px;top:136px;width:66px;height:92px"><svg><use href="#ctrl"/></svg></button>
+              <button class="item" data-act="ctrlR" aria-label="Rechten Controller herausnehmen" style="left:250px;top:136px;width:66px;height:92px"><svg style="transform:scaleX(-1)"><use href="#ctrl"/></svg></button>
+              <button class="item accbox" data-act="acc" aria-label="Zubehörbox herausnehmen" style="left:109px;top:143px;width:120px;height:78px">Kabel<br>Netzteil<br>Kurzanleitung</button>
+              <button class="cover" data-act="cover" aria-label="Deckblatt herausnehmen"><b>Hallo.</b><span>Dein Quad liegt direkt darunter.</span></button>
+            </div>
+          </div>
+
+          <div class="group lid" id="lid" data-act="lid">
+            <div class="face f-front" style="--w:348px;--h:174px">
+              <div class="art-front">
+                <span class="brand">Halden</span>
+                <svg viewBox="0 0 400 200"><use href="#headset"/></svg>
+                <span class="chip">128 GB</span>
+                <span class="name">Quad</span>
+              </div>
+              <button class="seal" data-act="seal" aria-label="Siegel abziehen">HIER ABZIEHEN →</button>
+            </div>
+            <div class="face f-back" style="--w:348px;--h:174px">
+              <div class="art-side"><b>In der Schachtel</b>
+                <ul><li>Halden Quad Headset</li><li>2 Controller mit Batterien</li><li>USB-C-Kabel, 1 m</li><li>Netzteil, 18 W</li><li>Kurzanleitung</li></ul></div>
+            </div>
+            <div class="face f-left" style="--w:248px;--h:174px">
+              <div class="art-side"><b>Vier Linsen.<br>Ein Blick.</b><span>Zwei erfassen den Raum, zwei zeigen ihn in Farbe.</span></div>
+            </div>
+            <div class="face f-right" style="--w:248px;--h:174px">
+              <div class="art-side"><b>Quad</b>
+                <ul><li>Speicher 128 GB</li><li>Gewicht 498 g</li><li>Akku bis 2,5 Std.</li><li>Modell HQ-4</li></ul></div>
+            </div>
+            <div class="face f-top" style="--w:348px;--h:248px">
+              <div class="art-top"><div class="dots"><i></i><i></i><i></i><i></i></div><span>Halden Quad</span></div>
+            </div>
+          </div>
+
+        </div>
+      </div></div></div>
+      <p class="say" id="say" aria-live="polite"></p>
+    </div>
+
+    <div class="panel">
+      <div class="card">
+        <button class="go" id="go">Siegel abziehen</button>
+        <ol class="steps" id="steps"></ol>
+        <button class="reset" id="reset">Alles wieder einpacken</button>
+      </div>
+      <div class="card show" id="show"></div>
+    </div>
+  </div>
+
+  <footer>Halden und das Quad sind frei erfunden. Kein echtes Produkt, keine echte Marke.</footer>
+</div>
+
+<script>
+const STEPS = [
+  {id:'seal',    label:'Siegel abziehen',          btn:'Siegel abziehen'},
+  {id:'lid',     label:'Deckel abheben',           btn:'Deckel abheben'},
+  {id:'cover',   label:'Deckblatt herausnehmen',   btn:'Deckblatt herausnehmen'},
+  {id:'headset', label:'Headset',                  btn:'Headset herausnehmen'},
+  {id:'ctrlL',   label:'Controller links',         btn:'Linken Controller herausnehmen'},
+  {id:'ctrlR',   label:'Controller rechts',        btn:'Rechten Controller herausnehmen'},
+  {id:'acc',     label:'Zubehörbox',               btn:'Zubehörbox herausnehmen'}
+];
+const INFO = {
+  box:    {t:'Noch original verpackt', p:'Die Schachtel ist versiegelt. Das orange Band an der Vorderseite hält Deckel und Unterteil zusammen.', pic:null, dl:[]},
+  seal:   {t:'Siegel ist ab', p:'Der Deckel sitzt jetzt nur noch lose auf dem Unterteil.', pic:null, dl:[]},
+  lid:    {t:'Deckel ist ab', p:'Oben liegt ein Deckblatt. Darunter steckt alles in einer Einlage aus Faserguss.', pic:null, dl:[]},
+  cover:  {t:'Alles liegt frei', p:'Headset oben, die Controller links und rechts, das Zubehör in der Mitte. Nimm heraus, was du willst.', pic:null, dl:[]},
+  headset:{t:'Halden Quad', p:'Das Headset. Im schwarzen Band sitzen vier Linsen: die beiden äußeren erfassen den Raum, die beiden inneren zeigen ihn in Farbe.', pic:'headset',
+           dl:[['Linsen','4'],['Speicher','128 GB'],['Gewicht','498 g'],['Akku','bis 2,5 Std.']]},
+  ctrlL:  {t:'Controller links', p:'Liegt mit dem Daumenstick nach innen in der Hand. Eine Batterie ist schon eingelegt.', pic:'ctrl', dl:[['Batterie','1 × AA'],['Gewicht','103 g']]},
+  ctrlR:  {t:'Controller rechts', p:'Das Gegenstück für die rechte Hand, gespiegelt aufgebaut.', pic:'ctrlR', dl:[['Batterie','1 × AA'],['Gewicht','103 g']]},
+  acc:    {t:'Zubehörbox', p:'Kurzanleitung, USB-C-Kabel und Netzteil. Damit ist die Schachtel leer.', pic:'acc', dl:[['Kabel','USB-C, 1 m'],['Netzteil','18 W']]}
+};
+const VIEW = {closed:[-18,-30], open:[-56,-16]};
+
+const $ = id => document.getElementById(id);
+const box = $('box'), world = $('world'), stage = $('stage');
+let s, cam = {rx:-18, ry:-30};
+
+const has = id => s.done.includes(id);
+const next = () => STEPS.find(x => !has(x.id));
+function say(t){ $('say').textContent = t; clearTimeout(say.t); say.t = setTimeout(() => $('say').textContent = '', 2600); }
+function setCam(rx, ry, ease){
+  cam.rx = Math.max(-85, Math.min(-4, rx)); cam.ry = ry;
+  world.classList.toggle('ease', !!ease);
+  world.style.setProperty('--rx', cam.rx + 'deg'); world.style.setProperty('--ry', cam.ry + 'deg');
+}
+
+function act(id){
+  if (has(id)) return;
+  if (id === 'lid' && !has('seal')) return say('Erst das orange Siegel abziehen.');
+  if (id === 'cover' && !has('lid')) return;
+  if (!['seal','lid','cover'].includes(id) && !has('cover')) return;
+  s.done.push(id); s.last = id;
+  if (id === 'lid') setCam(...VIEW.open, true);
+  render();
+  if (!next()) say('Fertig. Die Schachtel ist leer.');
+}
+
+function render(){
+  box.classList.toggle('seal-off', has('seal'));
+  box.classList.toggle('lid-off', has('lid'));
+  box.classList.toggle('cover-off', has('cover'));
+  document.querySelectorAll('.item').forEach(el => {
+    const t = has(el.dataset.act); el.classList.toggle('taken', t); el.tabIndex = (t || !has('cover')) ? -1 : 0;
+  });
+  document.querySelector('.cover').tabIndex = has('lid') && !has('cover') ? 0 : -1;
+  document.querySelector('.seal').tabIndex = has('seal') ? -1 : 0;
+  const n = next();
+  $('go').textContent = n ? n.btn : 'Nochmal von vorn auspacken';
+  $('steps').innerHTML = STEPS.map(x =>
+    `<li class="${has(x.id) ? 'done' : (n && n.id === x.id ? 'next' : '')}">${x.label}</li>`).join('');
+  const i = INFO[s.last || 'box'];
+  const pic = !i.pic ? '' : `<div class="pic"><svg viewBox="${i.pic === 'headset' ? '0 0 400 200' : i.pic === 'acc' ? '0 0 300 160' : '0 0 100 140'}" width="${i.pic === 'headset' ? 300 : i.pic === 'acc' ? 240 : 100}" ${i.pic === 'ctrlR' ? 'style="transform:scaleX(-1)"' : ''}><use href="#${i.pic === 'ctrlR' ? 'ctrl' : i.pic}"/></svg></div>`;
+  $('show').innerHTML = pic + `<h3>${i.t}</h3><p>${i.p}</p>` +
+    (i.dl.length ? `<dl>${i.dl.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : '');
+}
+
+function reset(){ s.done = []; s.last = null; setCam(...VIEW.closed, true); render(); }
+
+/* Drehen per Ziehen; ein Zug über 6 px zählt nicht als Klick */
+let drag = null, moved = false;
+stage.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, rx:cam.rx, ry:cam.ry}; moved = false; });
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!moved && Math.hypot(dx, dy) < 6) return;
+  moved = true; stage.classList.add('dragging');
+  setCam(drag.rx - dy * .4, drag.ry + dx * .5, false);
+});
+addEventListener('pointerup', () => { drag = null; stage.classList.remove('dragging'); });
+stage.addEventListener('click', e => {
+  if (moved) { moved = false; return; }
+  const el = e.target.closest('[data-act]');
+  if (el) act(el.dataset.act);
+});
+$('go').addEventListener('click', () => { const n = next(); n ? act(n.id) : reset(); });
+$('reset').addEventListener('click', reset);
+
+function fit(){ stage.style.setProperty('--s', Math.min(1, stage.clientWidth / 620, stage.clientHeight / 520)); }
+addEventListener('resize', fit);
+
+function start(d){
+  s = {done: Array.isArray(d.done) ? d.done.filter(x => STEPS.some(t => t.id === x)) : [], last: d.last || null};
+  fit(); setCam(...(has('lid') ? VIEW.open : VIEW.closed), false); render();
+  window.claude?.hot?.snapshot(() => s);
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
