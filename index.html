@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halden Quad Unboxing</title>
-<meta name="claude:search" content="Interaktives Unboxing eines erfundenen VR-Headsets namens Halden Quad mit vier Linsen. Man dreht die blaue 3D-Verpackung, zieht das Siegel ab, hebt den Deckel und nimmt Headset, Controller und Zubehör einzeln heraus. Danach setzt man das Headset auf und spielt ein eigenes Fangspiel, bei dem man sich mit der Hand von Boden und Plattformen abstößt. Auspacken, Unboxing-Simulation, VR-Brille, Fangen.">
+<meta name="claude:search" content="Interaktives Unboxing eines erfundenen VR-Headsets namens Halden Quad mit vier Linsen. Man dreht die blaue 3D-Verpackung, zieht das Siegel ab, hebt den Deckel und nimmt Headset, Controller und Zubehör einzeln heraus. Danach setzt man das Headset auf und spielt Schattenhalle, ein eigenes 3D-Horrorspiel in Ich-Perspektive: Man stößt sich mit den Armen ab, sammelt Lichtkerne in einer dunklen Halle und flieht vor einem Wesen mit vier glühenden Augen. Auspacken, Unboxing-Simulation, VR-Brille, Gruselspiel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -127,10 +127,22 @@ header p{margin:0;color:var(--muted)}
 .show dd{margin:0;font-variant-numeric:tabular-nums}
 .play{margin-top:4px;background:var(--signal);color:#2a1206}
 .play:hover{background:#ff7d45}
-.game{position:absolute;inset:0;background:#0d1020;cursor:crosshair}
+.game{position:absolute;inset:0;background:#05060c;cursor:crosshair;color:#fff}
 .game[hidden]{display:none}
-.game canvas{display:block;width:100%;height:100%;object-fit:contain}
+.game canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:14px;right:14px;top:10px;display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:.95rem;pointer-events:none;text-shadow:0 1px 4px #000}
+.dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7);pointer-events:none}
+.tip{position:absolute;left:14px;right:150px;bottom:8px;margin:0;font-size:.82rem;color:rgba(255,255,255,.75);pointer-events:none}
 .off{position:absolute;right:10px;bottom:10px;border:1px solid rgba(255,255,255,.35);border-radius:99px;background:rgba(13,16,32,.8);color:#fff;font-size:.85rem;padding:5px 12px}
+.end{position:absolute;inset:0;background:rgba(5,6,12,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+.end[hidden]{display:none}
+.end.lost{background:radial-gradient(circle,#3a0d05 0,#05060c 70%)}
+.end h3{font-family:var(--display);font-weight:800;font-size:2.2rem;margin:0;line-height:1}
+.end p{margin:0;max-width:34ch}
+.end .go{width:auto;padding:12px 22px}
+.eyes{display:none;gap:16px}
+.end.lost .eyes{display:flex}
+.eyes i{width:26px;height:26px;border-radius:50%;background:var(--signal);box-shadow:0 0 26px 8px rgba(255,106,43,.7)}
 footer{color:var(--muted);font-size:.85rem}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
@@ -235,8 +247,16 @@ footer{color:var(--muted);font-size:.85rem}
       </div></div></div>
       <p class="say" id="say" aria-live="polite"></p>
       <div class="game" id="game" hidden>
-        <canvas id="cv" width="640" height="480" aria-label="Bollo-Fangen: Fangspiel im Headset"></canvas>
+        <canvas id="cv" aria-label="Schattenhalle: 3D-Horrorspiel im Headset"></canvas>
+        <div class="hud"><span id="hK"></span><span id="hM"></span></div>
+        <i class="dot"></i>
+        <p class="tip">Umsehen: Maus oder ziehen. Abstoßen: auf eine Fläche schauen und klicken oder tippen (Leertaste geht auch).</p>
         <button class="off" id="off">Headset absetzen</button>
+        <div class="end" id="end" hidden>
+          <div class="eyes"><i></i><i></i><i></i><i></i></div>
+          <h3 id="endT"></h3><p id="endP"></p>
+          <button class="go" id="again">Nochmal versuchen</button>
+        </div>
       </div>
     </div>
 
@@ -253,6 +273,7 @@ footer{color:var(--muted);font-size:.85rem}
   <footer>Halden und das Quad sind frei erfunden. Kein echtes Produkt, keine echte Marke.</footer>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const STEPS = [
   {id:'seal',    label:'Siegel abziehen',          btn:'Siegel abziehen'},
@@ -317,7 +338,7 @@ function render(){
   const pic = !i.pic ? '' : `<div class="pic"><svg viewBox="${i.pic === 'headset' ? '0 0 400 200' : i.pic === 'acc' ? '0 0 300 160' : '0 0 100 140'}" width="${i.pic === 'headset' ? 300 : i.pic === 'acc' ? 240 : 100}" ${i.pic === 'ctrlR' ? 'style="transform:scaleX(-1)"' : ''}><use href="#${i.pic === 'ctrlR' ? 'ctrl' : i.pic}"/></svg></div>`;
   $('show').innerHTML = pic + `<h3>${i.t}</h3><p>${i.p}</p>` +
     (i.dl.length ? `<dl>${i.dl.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : '') +
-    (has('headset') ? '<button class="go play" id="play">Headset aufsetzen und Fangen spielen</button>' : '');
+    (has('headset') ? '<button class="go play" id="play">Headset aufsetzen und Schattenhalle spielen</button>' : '');
 }
 
 function reset(){ closeGame(); s.done = []; s.last = null; setCam(...VIEW.closed, true); render(); }
@@ -341,157 +362,208 @@ stage.addEventListener('click', e => {
 $('go').addEventListener('click', () => { const n = next(); n ? act(n.id) : reset(); });
 $('reset').addEventListener('click', reset);
 
-/* ---------- Bollo-Fangen: eigenes Fangspiel. Die Hand folgt dem Zeiger; auf einer Fläche gedrückt
-   hält sie fest, und der Körper bewegt sich entgegen der Handbewegung. Loslassen = Schwung. ---------- */
-const cv = $('cv'), cx = cv.getContext('2d'), GW = 640, GH = 480, REACH = 64;
-const RECTS = [[-40,440,720,80],[-40,-40,40,520],[640,-40,40,520],[-40,-40,720,40],
-  [80,345,130,18],[310,300,22,140],[270,282,110,18],[465,350,125,18],[160,190,115,18],[420,165,135,18]]
-  .map(([x,y,w,h]) => ({x,y,w,h}));
-let g = null, raf = 0, lastT = 0;
+/* ---------- Schattenhalle: eigenes 3D-Horrorspiel. Ich-Perspektive, Fortbewegung nur über die Arme:
+   Der Schlag auf eine Fläche in Reichweite wirft den Körper wie einen Abpraller in Blickrichtung weiter. ---------- */
+const cv = $('cv'), HALF = 14, GRAV = 13, REACH = 3.2, NEED = 6;
+const CRATES = [[0,0,3,3,1.2],[0,0,1.2,1.2,4],[-7,-6,4,2,2],[7,-5,2,5,3],[-8,6,3,3,.8],[-4,9,2,2,1.8],[6,7,5,2,1.5],
+                [10,9,2,2,2.8],[-11,-1,2,6,1.2],[3,-10,6,2,.9],[-2,-11,2,2,2.6],[11,0,2,2,5]];
+const CORES = [[0,4.7,0],[7,3.7,-5],[10,3.5,9],[-2,3.3,-11],[6,2.2,7],[-11,.8,-11]];
+const O = HALF + 2;
+const BOXES = [{a:[-O,-2,-O],b:[O,0,O]}, {a:[-O,0,-O],b:[-HALF,12,O]}, {a:[HALF,0,-O],b:[O,12,O]},
+               {a:[-HALF,0,-O],b:[HALF,12,-HALF]}, {a:[-HALF,0,HALF],b:[HALF,12,O]}, {a:[-O,12,-O],b:[O,13,O]},
+               ...CRATES.map(([x,z,w,d,h]) => ({a:[x-w/2,0,z-d/2], b:[x+w/2,h,z+d/2], crate:true}))];
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const dist = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+let T = null, g = null, raf = 0, lastT = 0, AC = null;
+const keys = {};
 
+function init3(){
+  const R = new THREE.WebGLRenderer({canvas:cv, antialias:true});
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const S = new THREE.Scene(); S.background = new THREE.Color(0x05060c); S.fog = new THREE.FogExp2(0x05060c, .075);
+  const C = new THREE.PerspectiveCamera(78, 1, .05, 80); C.rotation.order = 'YXZ'; S.add(C);
+  S.add(new THREE.AmbientLight(0x38406a, .9));
+  const spot = new THREE.SpotLight(0xdfe6ff, 1.6, 24, .62, .55, 1.2); C.add(spot); C.add(spot.target); spot.target.position.set(0,-.1,-1);
+  const tc = document.createElement('canvas'); tc.width = tc.height = 128; const t2 = tc.getContext('2d');
+  t2.fillStyle = '#3b415a'; t2.fillRect(0,0,128,128); t2.strokeStyle = '#23283d'; t2.lineWidth = 6; t2.strokeRect(0,0,128,128);
+  const tex = new THREE.CanvasTexture(tc); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(14,14);
+  BOXES.forEach((B,i) => {
+    const sz = [0,1,2].map(k => B.b[k]-B.a[k]);
+    const mat = new THREE.MeshLambertMaterial(i === 0 ? {map:tex} : {color: B.crate ? [0x1f3fd6,0x2a3566,0x444c6e,0x16309f][i%4] : 0x1a1f33});
+    const m = new THREE.Mesh(new THREE.BoxGeometry(...sz), mat);
+    m.position.set(...[0,1,2].map(k => (B.a[k]+B.b[k])/2)); S.add(m);
+  });
+  const cores = CORES.map(c => {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.28), new THREE.MeshBasicMaterial({color:0x9fd0ff, fog:false}));
+    m.position.set(...c); m.add(new THREE.PointLight(0x7fb0ff, .9, 7)); S.add(m); return m;
+  });
+  const dark = new THREE.MeshLambertMaterial({color:0x07070d});
+  const H = new THREE.Group();
+  H.add(new THREE.Mesh(new THREE.SphereGeometry(.42, 16, 12), dark));
+  const body = new THREE.Mesh(new THREE.ConeGeometry(.6, 2.6, 10), dark); body.position.y = -1.3; H.add(body);
+  for (const sx of [-1,1]){ const a = new THREE.Mesh(new THREE.BoxGeometry(.09,1.7,.09), dark); a.position.set(sx*.55,-1,.1); a.rotation.z = sx*.18; H.add(a); }
+  for (let i = 0; i < 4; i++){
+    const e = new THREE.Mesh(new THREE.SphereGeometry(.055, 8, 8), new THREE.MeshBasicMaterial({color:0xff6a2b, fog:false}));
+    e.position.set(-.24+i*.16, .05, .39); H.add(e);
+  }
+  S.add(H);
+  const arms = [-1,1].map(sx => {
+    const a = new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.7), new THREE.MeshLambertMaterial({color:0x6f7690}));
+    a.userData.sx = sx; C.add(a); return a;
+  });
+  return {R, S, C, cores, H, arms};
+}
+function size3(){
+  if (!T) return; const w = stage.clientWidth, h = stage.clientHeight;
+  T.R.setSize(w, h, false); T.C.aspect = w/h; T.C.updateProjectionMatrix();
+}
 function newGame(){
-  const bot = (x,y,c) => ({x,y,vx:0,vy:0,r:14,c,frozen:0,timer:Math.random()*.5,ground:false});
-  g = {t:60, free:0, over:0, age:0,
-       p:{x:70,y:420,vx:0,vy:0,r:15,c:'#f2f4f8',frozen:0,grip:null,hand:{x:70,y:400},ground:false},
-       bots:[bot(560,420,'#8fd3c1'), bot(330,260,'#f3c64e'), bot(480,140,'#c9a3f0')],
-       ptr:{x:110,y:430,down:false,dx:0,dy:0}};
-  g.it = g.bots[0]; g.it.frozen = 2;
+  g = {age:0, got:0, over:false, yaw:-Math.PI/4, pitch:-.35, cool:0, arm:0, side:0, beat:0,
+       p:{p:[-11,.4,11], v:[0,0,0], r:.4, ground:false}, h:[11,1.6,-11], taken:CORES.map(() => false)};
+  T.cores.forEach(m => m.visible = true); $('end').hidden = true;
 }
 function collide(e){
   e.ground = false;
-  for (const r of RECTS){
-    const qx = clamp(e.x, r.x, r.x+r.w), qy = clamp(e.y, r.y, r.y+r.h), dx = e.x-qx, dy = e.y-qy, d2 = dx*dx+dy*dy;
-    if (d2 >= e.r*e.r) continue;
-    if (d2 > 0){
-      const d = Math.sqrt(d2), nx = dx/d, ny = dy/d, vn = e.vx*nx + e.vy*ny;
-      e.x += nx*(e.r-d); e.y += ny*(e.r-d);
-      if (vn < 0){ e.vx -= vn*nx; e.vy -= vn*ny; }
-      if (ny < -.6) e.ground = true;
-    } else { e.y = r.y - e.r; e.vy = 0; e.ground = true; }
+  for (const B of BOXES){
+    const q = [0,1,2].map(i => clamp(e.p[i], B.a[i], B.b[i])), d = dist(e.p, q);
+    if (d >= e.r) continue;
+    if (d > 1e-6){
+      const n = [0,1,2].map(i => (e.p[i]-q[i])/d), vn = e.v[0]*n[0]+e.v[1]*n[1]+e.v[2]*n[2];
+      for (let i = 0; i < 3; i++){ e.p[i] += n[i]*(e.r-d); if (vn < 0) e.v[i] -= vn*n[i]; }
+      if (n[1] > .6) e.ground = true;
+    } else { e.p[1] = B.b[1]+e.r; e.v[1] = 0; e.ground = true; }
   }
 }
-function surface(h){
-  for (const r of RECTS)
-    if (h.x > r.x-7 && h.x < r.x+r.w+7 && h.y > r.y-7 && h.y < r.y+r.h+7)
-      return {x:clamp(h.x, r.x, r.x+r.w), y:clamp(h.y, r.y, r.y+r.h)};
-  return null;
-}
-function stepGame(dt){
-  const p = g.p, q = g.ptr; g.age += dt;
-  if (g.over){ g.over += dt; return; }
-  /* Spieler */
-  let hx = q.x-p.x, hy = q.y-p.y; const hl = Math.hypot(hx,hy) || 1, k = Math.min(1, REACH/hl);
-  p.hand = {x:p.x+hx*k, y:p.y+hy*k};
-  if (q.down && !p.grip) p.grip = surface(p.hand);
-  if (p.grip && (!q.down || Math.hypot(p.grip.x-p.x, p.grip.y-p.y) > REACH+12)) p.grip = null;
-  if (p.grip){
-    const mx = clamp(-q.dx,-22,22), my = clamp(-q.dy,-22,22);
-    p.x += mx; p.y += my;
-    p.vx = clamp(p.vx*.5 + mx/dt*.5, -820, 820); p.vy = clamp(p.vy*.5 + my/dt*.5, -820, 820);
-    p.hand = p.grip;
-  } else {
-    p.vy += 1150*dt; p.x += p.vx*dt; p.y += p.vy*dt;
-  }
-  q.dx = q.dy = 0; collide(p);
-  if (p.ground && !p.grip) p.vx *= .86;
-  /* Bots: hüpfen zum Ziel hin oder vom Fänger weg */
-  for (const b of g.bots){
-    b.vy += 1150*dt; b.x += b.vx*dt; b.y += b.vy*dt; collide(b);
-    if (b.ground){ b.vx *= .8; b.timer -= dt; }
-    if (b.ground && b.timer <= 0 && b.frozen <= 0){
-      let dir;
-      if (g.it === b){
-        const t = [p, ...g.bots].filter(e => e !== b).sort((a,c) => Math.hypot(a.x-b.x,a.y-b.y) - Math.hypot(c.x-b.x,c.y-b.y))[0];
-        dir = Math.sign(t.x-b.x) || 1; b.vy = t.y < b.y-40 ? -560 : -330; b.vx = dir*(170+Math.random()*50);
-      } else {
-        dir = Math.sign(b.x-g.it.x) || 1;
-        if ((b.x < 60 && dir < 0) || (b.x > 580 && dir > 0)) dir = -dir;
-        const near = Math.hypot(b.x-g.it.x, b.y-g.it.y) < 170;
-        b.vy = -(near ? 520 : 300+Math.random()*260); b.vx = dir*(near ? 250 : 120+Math.random()*90);
-      }
-      b.timer = .3 + Math.random()*.4;
+function raycast(o, d, max){
+  let best = null;
+  for (const B of BOXES){
+    let t0 = 0, t1 = max, ax = -1, ok = true;
+    for (let i = 0; i < 3 && ok; i++){
+      if (Math.abs(d[i]) < 1e-9){ if (o[i] < B.a[i] || o[i] > B.b[i]) ok = false; continue; }
+      let a = (B.a[i]-o[i])/d[i], b = (B.b[i]-o[i])/d[i]; if (a > b) [a,b] = [b,a];
+      if (a > t0){ t0 = a; ax = i; } if (b < t1) t1 = b; if (t0 > t1) ok = false;
     }
+    if (ok && ax >= 0 && (!best || t0 < best.t)){ const n = [0,0,0]; n[ax] = -Math.sign(d[ax]); best = {t:t0, n}; }
   }
-  /* Abschlagen */
-  const all = [p, ...g.bots];
-  for (const e of all) e.frozen = Math.max(0, e.frozen-dt);
-  if (g.it.frozen <= 0) for (const e of all)
-    if (e !== g.it && Math.hypot(e.x-g.it.x, e.y-g.it.y) < e.r+g.it.r+3){ g.it = e; e.frozen = 1.5; e.vx = 0; break; }
-  if (g.it !== p) g.free += dt;
-  g.t -= dt; if (g.t <= 0){ g.t = 0; g.over = .01; p.grip = null; }
+  return best;
 }
-function drawGame(){
-  const p = g.p, c = cx;
-  const bg = c.createLinearGradient(0,0,0,GH); bg.addColorStop(0,'#141a3a'); bg.addColorStop(1,'#232c5c');
-  c.fillStyle = bg; c.fillRect(0,0,GW,GH);
-  for (const r of RECTS){ c.fillStyle = '#1f3fd6'; c.fillRect(r.x,r.y,r.w,r.h); c.fillStyle = '#6f8bff'; c.fillRect(r.x,r.y,r.w,3); }
-  /* Arm des Spielers */
-  c.strokeStyle = '#f2f4f8'; c.lineWidth = 6; c.lineCap = 'round';
-  c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(p.hand.x,p.hand.y); c.stroke();
-  c.fillStyle = p.grip ? '#ff6a2b' : '#f2f4f8'; c.beginPath(); c.arc(p.hand.x,p.hand.y,7,0,7); c.fill();
-  for (const e of [...g.bots, p]){
-    if (g.it === e){
-      c.strokeStyle = '#ff6a2b'; c.lineWidth = 4; c.globalAlpha = e.frozen > 0 ? .4 : 1;
-      c.beginPath(); c.arc(e.x,e.y,e.r+6+Math.sin(g.age*8)*2,0,7); c.stroke(); c.globalAlpha = 1;
-    }
-    c.fillStyle = e.c; c.beginPath(); c.arc(e.x,e.y,e.r,0,7); c.fill();
-    c.fillStyle = '#07080c'; c.beginPath(); c.roundRect(e.x-e.r+3, e.y-5, e.r*2-6, 9, 4.5); c.fill();
-    c.fillStyle = '#6f8bff'; for (let i = 0; i < 4; i++){ c.beginPath(); c.arc(e.x-e.r+7.5+i*(e.r*2-15)/3, e.y-.5, 1.6, 0, 7); c.fill(); }
+const viewDir = () => [-Math.sin(g.yaw)*Math.cos(g.pitch), Math.sin(g.pitch), -Math.cos(g.yaw)*Math.cos(g.pitch)];
+function slap(){
+  if (!g || g.over || g.cool > 0) return;
+  g.cool = .22; g.arm = .22; g.side ^= 1;
+  const d = viewDir(), P = g.p, hit = raycast([P.p[0], P.p[1]+.25, P.p[2]], d, REACH);
+  if (!hit) return;
+  const dn = d[0]*hit.n[0]+d[1]*hit.n[1]+d[2]*hit.n[2];
+  for (let i = 0; i < 3; i++) P.v[i] = P.v[i]*.35 + (d[i]-2*dn*hit.n[i])*7.4;
+  P.v[1] += 2.2;
+  const sp = Math.hypot(...P.v); if (sp > 13) for (let i = 0; i < 3; i++) P.v[i] *= 13/sp;
+  tone(90, .08, .25, 'triangle');
+}
+function tone(f, len, vol, type, f2){
+  if (!AC) return;
+  try {
+    const o = AC.createOscillator(), a = AC.createGain(), t = AC.currentTime;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t+len);
+    a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.001, t+len);
+    o.connect(a).connect(AC.destination); o.start(t); o.stop(t+len+.02);
+  } catch (_) {}
+}
+function finish(won){
+  g.over = true; document.exitPointerLock?.();
+  $('end').hidden = false; $('end').classList.toggle('lost', !won);
+  $('endT').textContent = won ? 'Du bist raus.' : 'Es hat dich.';
+  $('endP').textContent = won ? `Alle ${NEED} Lichtkerne in ${Math.round(g.age)} Sekunden.` : `${g.got} von ${NEED} Lichtkernen gesammelt.`;
+  won ? tone(520, .5, .2, 'sine', 1040) : tone(320, .8, .4, 'sawtooth', 70);
+}
+function step3(dt){
+  const P = g.p; g.age += dt; g.cool -= dt; g.arm = Math.max(0, g.arm-dt);
+  g.yaw += ((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2*dt;
+  g.pitch = clamp(g.pitch + ((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*1.6*dt, -1.5, 1.5);
+  P.v[1] -= GRAV*dt; for (let i = 0; i < 3; i++) P.p[i] += P.v[i]*dt;
+  collide(P);
+  if (P.ground){ const f = Math.exp(-4*dt); P.v[0] *= f; P.v[2] *= f; }
+  /* Das Wesen schwebt auf dich zu, auch durch Kisten, dort aber langsamer */
+  const h = g.h, d = dist(h, P.p);
+  if (g.age > 6){
+    const inside = BOXES.some(B => B.crate && [0,1,2].every(i => h[i] > B.a[i] && h[i] < B.b[i]));
+    const sp = (2.4 + .45*g.got) * (inside ? .45 : 1), dx = P.p[0]-h[0], dz = P.p[2]-h[2], l = Math.hypot(dx,dz) || 1;
+    h[0] += dx/l*sp*dt; h[2] += dz/l*sp*dt;
+    const ty = Math.max(1.5, P.p[1]+.5); h[1] += clamp(ty-h[1], -1.1*dt, 1.1*dt);
+    if (d < 1) return finish(false);
   }
-  c.fillStyle = '#fff'; c.font = '600 12px "Instrument Sans",sans-serif'; c.textAlign = 'center';
-  c.fillText('DU', p.x, p.y-p.r-10);
-  /* Anzeige */
-  c.font = '600 15px "Instrument Sans",sans-serif'; c.textAlign = 'left';
-  c.fillText('Zeit 0:' + String(Math.ceil(g.t)).padStart(2,'0'), 14, 24);
-  c.textAlign = 'right'; c.fillText('Frei: ' + Math.floor(g.free) + ' s', GW-14, 24);
-  c.textAlign = 'center'; c.font = '800 20px "Bricolage Grotesque",sans-serif';
-  c.fillStyle = g.it === p ? '#ff6a2b' : '#fff';
-  c.fillText(g.it === p ? (p.frozen > 0 ? 'Erwischt! Gleich bist du dran.' : 'Du bist dran. Fang einen Bollo!') : 'Lauf! Der mit dem Ring fängt.', GW/2, 26);
-  if (g.age < 9 && !g.over){
-    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '500 14px "Instrument Sans",sans-serif';
-    c.fillText('Hand auf Boden oder Plattform drücken, halten und wegschieben. Loslassen gibt Schwung.', GW/2, 466);
-  }
-  if (g.over){
-    c.fillStyle = 'rgba(13,16,32,.78)'; c.fillRect(0,0,GW,GH);
-    c.fillStyle = '#fff'; c.font = '800 38px "Bricolage Grotesque",sans-serif'; c.fillText('Runde vorbei', GW/2, 205);
-    c.font = '500 18px "Instrument Sans",sans-serif';
-    c.fillText('Du warst ' + Math.floor(g.free) + ' von 60 Sekunden frei.', GW/2, 242);
-    c.fillStyle = '#ff6a2b'; c.fillText('Tippen für eine neue Runde', GW/2, 286);
-  }
+  CORES.forEach((c,i) => {
+    if (!g.taken[i] && dist(c, P.p) < 1){ g.taken[i] = true; T.cores[i].visible = false; g.got++; tone(880, .25, .2, 'sine', 1320); }
+  });
+  if (g.got >= NEED) return finish(true);
+  g.beat -= dt;
+  if (g.age > 6 && g.beat <= 0){ g.beat = clamp(d/14, .28, 1.3); tone(55, .16, clamp(.5-d/40, .08, .5)); }
+  $('hK').textContent = `Lichtkerne ${g.got}/${NEED}`;
+  $('hM').textContent = g.age < 6 ? `Sammle ${NEED} Lichtkerne. Noch schläft es.` : d < 5 ? 'Es ist direkt bei dir.' : d < 10 ? 'Es kommt näher.' : 'Es ist wach.';
+}
+function draw3(){
+  const P = g.p, C = T.C;
+  C.position.set(P.p[0], P.p[1]+.25, P.p[2]); C.rotation.y = g.yaw; C.rotation.x = g.pitch;
+  T.H.position.set(g.h[0], g.h[1]+Math.sin(g.age*2)*.12, g.h[2]); T.H.lookAt(C.position);
+  T.cores.forEach(m => { m.rotation.y = g.age*1.5; m.rotation.x = g.age; });
+  T.arms.forEach((a,i) => {
+    const k = i === g.side && g.arm > 0 ? Math.sin(Math.PI*(1-g.arm/.22)) : 0;
+    a.position.set(a.userData.sx*.36, -.42-.1*k, -.5-.35*k); a.rotation.x = .5-.9*k;
+  });
+  T.R.render(T.S, C);
 }
 function loop(t){
   const dt = Math.min(.033, (t-lastT)/1000 || .016); lastT = t;
-  stepGame(dt/2); stepGame(dt/2); drawGame(); raf = requestAnimationFrame(loop);
-}
-function ptrPos(e){
-  const b = cv.getBoundingClientRect(), k = Math.min(b.width/GW, b.height/GH);
-  return {x:(e.clientX-b.left-(b.width-GW*k)/2)/k, y:(e.clientY-b.top-(b.height-GH*k)/2)/k};
+  if (!g.over){ step3(dt/2); if (!g.over) step3(dt/2); }
+  draw3(); raf = requestAnimationFrame(loop);
 }
 function openGame(){
   if (!$('game').hidden) return;
-  $('game').hidden = false; newGame(); lastT = 0; raf = requestAnimationFrame(loop);
+  if (!window.THREE) return say('Das 3D-Spiel konnte nicht geladen werden.');
+  $('game').hidden = false;
+  try { T = T || init3(); } catch (_) { $('game').hidden = true; return say('Dieser Browser kann hier kein 3D darstellen.'); }
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (_) {}
+  size3(); newGame(); lastT = 0; raf = requestAnimationFrame(loop);
   stage.scrollIntoView({block:'nearest', behavior:'smooth'});
 }
-function closeGame(){ $('game').hidden = true; cancelAnimationFrame(raf); g = null; }
+function closeGame(){ $('game').hidden = true; cancelAnimationFrame(raf); document.exitPointerLock?.(); g = null; }
+const locked = () => document.pointerLockElement === cv;
+let tap = null;
 $('game').addEventListener('pointerdown', e => e.stopPropagation());
 $('game').addEventListener('click', e => e.stopPropagation());
 cv.addEventListener('pointerdown', e => {
   if (!g) return;
-  if (g.over > .8) return newGame();
+  if (locked()) return slap();
+  tap = {x:e.clientX, y:e.clientY, lx:e.clientX, ly:e.clientY, t:performance.now(), moved:0};
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-  Object.assign(g.ptr, ptrPos(e), {down:true, dx:0, dy:0});
 });
 cv.addEventListener('pointermove', e => {
-  if (!g) return; const n = ptrPos(e);
-  if (g.ptr.down){ g.ptr.dx += n.x-g.ptr.x; g.ptr.dy += n.y-g.ptr.y; }
-  g.ptr.x = n.x; g.ptr.y = n.y;
+  if (!g || locked() || !tap) return;
+  const dx = e.clientX-tap.lx, dy = e.clientY-tap.ly; tap.lx = e.clientX; tap.ly = e.clientY; tap.moved += Math.abs(dx)+Math.abs(dy);
+  g.yaw += dx*.005; g.pitch = clamp(g.pitch + dy*.005, -1.5, 1.5);
 });
-for (const ev of ['pointerup','pointercancel']) cv.addEventListener(ev, () => { if (g) g.ptr.down = false; });
+cv.addEventListener('pointerup', e => {
+  if (!g || !tap) return;
+  if (tap.moved < 8 && performance.now()-tap.t < 350){
+    slap();
+    if (e.pointerType === 'mouse') try { cv.requestPointerLock()?.catch?.(() => {}); } catch (_) {}
+  }
+  tap = null;
+});
+document.addEventListener('mousemove', e => {
+  if (!g || !locked()) return;
+  g.yaw -= e.movementX*.0025; g.pitch = clamp(g.pitch - e.movementY*.0025, -1.5, 1.5);
+});
+addEventListener('keydown', e => {
+  if (!g) return;
+  if (e.code === 'Space'){ e.preventDefault(); slap(); }
+  if (e.key.startsWith('Arrow')){ e.preventDefault(); keys[e.key] = true; }
+});
+addEventListener('keyup', e => { keys[e.key] = false; });
 $('off').addEventListener('click', closeGame);
+$('again').addEventListener('click', newGame);
 $('show').addEventListener('click', e => { if (e.target.id === 'play') openGame(); });
 
-function fit(){ stage.style.setProperty('--s', Math.min(1, stage.clientWidth / 620, stage.clientHeight / 520)); }
+function fit(){ stage.style.setProperty('--s', Math.min(1, stage.clientWidth / 620, stage.clientHeight / 520)); size3(); }
 addEventListener('resize', fit);
 
 function start(d){
