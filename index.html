@@ -152,6 +152,34 @@ header p{margin:0;color:var(--muted)}
 .term .row button{font:inherit;border-radius:6px;padding:9px 14px;border:1px solid #2bd47a;background:#2bd47a;color:#02140a;font-weight:700}
 .term .row .x{background:none;color:#8dffbf;font-weight:400}
 .end .alt{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:12px;padding:10px 18px}
+/* Auf- und Absetzen in Ich-Perspektive: Headset kommt mit beiden Händen ans Gesicht, Bild öffnet sich durch die zwei Linsen */
+.wear{position:absolute;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;cursor:default}
+.wear[hidden]{display:none}
+.wear>*{grid-area:1/1}
+.wear .room{width:100%;height:100%;background:radial-gradient(120% 80% at 50% 108%,#c6ccd8 0,#dfe3ea 45%,#f1f3f6 100%)}
+.wear .iris{width:100%;height:100%}
+.wear .hmd{width:min(96vw,165vh);transform-origin:50% 49%}
+.wear .eye{transform-box:fill-box;transform-origin:center}
+.wear.on .room,.wear.off .room{animation:roomOn 2.6s ease-in-out both}
+.wear.on .iris,.wear.off .iris{animation:irisOn 2.6s ease-in-out both}
+.wear.on .hmd,.wear.off .hmd{animation:hmdOn 2.6s ease-in-out both}
+.wear.on .eye,.wear.off .eye{animation:eyeOn 2.6s ease-in-out both}
+.wear.on .lglow,.wear.off .lglow{animation:glowOn 2.6s ease-in-out both}
+.wear.off .room,.wear.off .iris,.wear.off .hmd,.wear.off .eye,.wear.off .lglow{animation-direction:reverse}
+@keyframes hmdOn{0%{transform:translateY(85%) scale(.5) rotate(-7deg);opacity:1}38%{transform:translateY(5%) scale(.94) rotate(1deg)}47%{transform:translateY(0) scale(1) rotate(0)}62%{transform:scale(4.4);opacity:1}63%,100%{transform:scale(4.4);opacity:0}}
+@keyframes roomOn{0%,55%{opacity:1}62%,100%{opacity:0}}
+@keyframes irisOn{0%,50%{opacity:0}58%,100%{opacity:1}}
+@keyframes eyeOn{0%,66%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes glowOn{0%,36%{opacity:0}58%,100%{opacity:1}}
+.flash{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.flash.go{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.term:not([hidden]){animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-46%) scale(.95)}}
+.end:not([hidden]){animation:fadein .5s ease-out}
+.usepc:not([hidden]){animation:fadein .25s ease-out}
+@keyframes fadein{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.wear *,.flash,.term,.end,.usepc{animation-duration:.01s!important}}
 .hand-btn{position:absolute;bottom:22px;width:88px;height:88px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:.8rem;line-height:1.15;display:none;touch-action:none}
 .hand-btn:active{background:rgba(255,106,43,.5)}
 .hb-l{left:22px}.hb-r{right:22px}
@@ -290,6 +318,56 @@ footer{color:var(--muted);font-size:.85rem}
           <input id="roomcode" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Raumcode" placeholder="CODE">
           <div class="codes" id="codes"></div>
           <div class="row"><button id="join">Raum betreten</button><button class="x" id="termx">Schließen</button></div>
+        </div>
+        <div class="flash" id="flash"></div>
+        <div class="wear" id="wear" hidden aria-hidden="true">
+          <div class="room"></div>
+          <svg class="iris" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice">
+            <defs><mask id="irisM"><rect width="200" height="100" fill="#fff"/><circle class="eye" cx="68" cy="50" r="100" fill="#000"/><circle class="eye" cx="132" cy="50" r="100" fill="#000"/></mask></defs>
+            <rect width="200" height="100" fill="#000" mask="url(#irisM)"/>
+          </svg>
+          <svg class="hmd" viewBox="0 0 800 500">
+            <defs>
+              <radialGradient id="wLens" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#27345c"/><stop offset=".55" stop-color="#0a0d18"/><stop offset="1" stop-color="#020306"/></radialGradient>
+              <radialGradient id="wGlow"><stop offset="0" stop-color="#dfe8ff"/><stop offset=".6" stop-color="#7f9cff" stop-opacity=".75"/><stop offset="1" stop-color="#3f5fe0" stop-opacity="0"/></radialGradient>
+              <linearGradient id="wShell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#434957"/><stop offset="1" stop-color="#1c1f26"/></linearGradient>
+            </defs>
+            <rect x="-40" y="205" width="170" height="84" rx="20" fill="#1f3fd6"/><rect x="670" y="205" width="170" height="84" rx="20" fill="#1f3fd6"/>
+            <path d="M300 92 Q400 -30 500 92" fill="none" stroke="#1f3fd6" stroke-width="40"/>
+            <rect x="90" y="80" width="620" height="340" rx="150" fill="url(#wShell)"/>
+            <rect x="122" y="108" width="556" height="284" rx="128" fill="#15171c"/>
+            <rect x="150" y="132" width="500" height="236" rx="108" fill="#08090c"/>
+            <path d="M330 422 Q400 286 470 422 Z" fill="#1d2027" stroke="#2f343f" stroke-width="4"/>
+            <g>
+              <circle cx="286" cy="246" r="96" fill="#3a4050"/><circle cx="286" cy="246" r="88" fill="url(#wLens)"/>
+              <circle cx="286" cy="246" r="66" fill="none" stroke="#8fa8ff" stroke-opacity=".16" stroke-width="2"/><circle cx="286" cy="246" r="44" fill="none" stroke="#8fa8ff" stroke-opacity=".14" stroke-width="2"/><circle cx="286" cy="246" r="22" fill="none" stroke="#8fa8ff" stroke-opacity=".12" stroke-width="2"/>
+              <ellipse cx="252" cy="208" rx="26" ry="13" fill="#fff" opacity=".28" transform="rotate(-35 252 208)"/>
+              <circle class="lglow" cx="286" cy="246" r="88" fill="url(#wGlow)"/>
+            </g>
+            <g>
+              <circle cx="514" cy="246" r="96" fill="#3a4050"/><circle cx="514" cy="246" r="88" fill="url(#wLens)"/>
+              <circle cx="514" cy="246" r="66" fill="none" stroke="#8fa8ff" stroke-opacity=".16" stroke-width="2"/><circle cx="514" cy="246" r="44" fill="none" stroke="#8fa8ff" stroke-opacity=".14" stroke-width="2"/><circle cx="514" cy="246" r="22" fill="none" stroke="#8fa8ff" stroke-opacity=".12" stroke-width="2"/>
+              <ellipse cx="480" cy="208" rx="26" ry="13" fill="#fff" opacity=".28" transform="rotate(-35 480 208)"/>
+              <circle class="lglow" cx="514" cy="246" r="88" fill="url(#wGlow)"/>
+            </g>
+            <circle cx="400" cy="170" r="6" fill="#3a4050"/>
+            <g fill="#d9a07f" stroke="#a8704f" stroke-width="3" stroke-linejoin="round">
+              <path d="M70 330 L-90 560 L60 600 L150 380 Z"/>
+              <rect x="52" y="168" width="96" height="30" rx="15" transform="rotate(-6 100 183)"/>
+              <rect x="44" y="204" width="108" height="31" rx="15.5" transform="rotate(-2 98 219)"/>
+              <rect x="46" y="241" width="104" height="31" rx="15.5" transform="rotate(2 98 256)"/>
+              <rect x="56" y="278" width="88" height="29" rx="14.5" transform="rotate(6 100 292)"/>
+              <rect x="96" y="318" width="34" height="84" rx="17" transform="rotate(-24 113 360)"/>
+            </g>
+            <g transform="translate(800 0) scale(-1 1)"><g fill="#d9a07f" stroke="#a8704f" stroke-width="3" stroke-linejoin="round">
+              <path d="M70 330 L-90 560 L60 600 L150 380 Z"/>
+              <rect x="52" y="168" width="96" height="30" rx="15" transform="rotate(-6 100 183)"/>
+              <rect x="44" y="204" width="108" height="31" rx="15.5" transform="rotate(-2 98 219)"/>
+              <rect x="46" y="241" width="104" height="31" rx="15.5" transform="rotate(2 98 256)"/>
+              <rect x="56" y="278" width="88" height="29" rx="14.5" transform="rotate(6 100 292)"/>
+              <rect x="96" y="318" width="34" height="84" rx="17" transform="rotate(-24 113 360)"/>
+            </g></g>
+          </svg>
         </div>
       </div>
     </div>
@@ -642,12 +720,32 @@ function enter(code){
        p:{p:[...ROOM.spawn], v:[0,0,0], r:.4, ground:true}, h:[...ROOM.hunter], taken:CORES.map(() => false)};
   $('end').hidden = true; $('term').hidden = true; $('usepc').hidden = true; $('fear').style.opacity = 0;
   if (SND) SND.growl.gain.value = 0;
+  const fl = $('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
 }
 const cleanCode = v => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
 function openTerm(){
   if (!g || g.mode !== 'lobby' || !$('term').hidden) return;
   g.paused = true; document.exitPointerLock?.(); $('term').hidden = false; $('usepc').hidden = true;
   if (!COARSE) $('roomcode').focus();
+}
+/* Übergänge: Headset auf- und absetzen, Raumwechsel */
+let wearing = false;
+function wear(dir, done){
+  const w = $('wear'), h = w.querySelector('.hmd'); wearing = true;
+  w.hidden = true; w.className = 'wear ' + dir; void w.offsetWidth; w.hidden = false;
+  let tm = 0;
+  const fin = () => { h.removeEventListener('animationend', fin); clearTimeout(tm); w.hidden = true; wearing = false; done && done(); };
+  h.addEventListener('animationend', fin); tm = setTimeout(fin, 3400);
+}
+function putOn(){
+  if (wearing || !GAME.hidden) return;
+  openGame(); if (GAME.hidden || !g) return;
+  g.paused = true; wear('on', () => { if (g) g.paused = false; thud(.35, 220); });
+}
+function takeOff(){
+  if (wearing || GAME.hidden) return;
+  if (g) g.paused = true; document.exitPointerLock?.(); $('term').hidden = true;
+  wear('off', closeGame);
 }
 function closeTerm(){ $('term').hidden = true; if (g) g.paused = false; }
 function join(){ enter(cleanCode($('roomcode').value) || 'HALLE'); }
@@ -827,6 +925,7 @@ function openGame(){
 }
 function closeGame(){
   if (GAME.hidden) return;
+  $('wear').hidden = true; wearing = false;
   GAME.hidden = true; cancelAnimationFrame(raf); document.exitPointerLock?.(); g = null;
   if (SND) SND.master.gain.value = 0;
   try { (document.fullscreenElement || document.webkitFullscreenElement) && (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (_) {}
@@ -870,7 +969,7 @@ addEventListener('keydown', e => {
   if (e.key.startsWith('Arrow')){ e.preventDefault(); keys[e.key] = true; }
 });
 addEventListener('keyup', e => { keys[e.key] = false; });
-$('off').addEventListener('click', closeGame);
+$('off').addEventListener('click', takeOff);
 $('again').addEventListener('click', () => { enter(ROOM.code); audioOn(); });
 $('tolobby').addEventListener('click', () => enter(null));
 $('usepc').addEventListener('click', openTerm);
@@ -880,7 +979,7 @@ $('roomcode').addEventListener('input', e => { e.target.value = cleanCode(e.targ
 $('roomcode').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') join(); if (e.key === 'Escape') closeTerm(); });
 $('codes').innerHTML = Object.entries(PRESETS).map(([k,v]) => `<button data-code="${k}"><b>${k}</b> · ${v.text}</button>`).join('');
 $('codes').addEventListener('click', e => { const b = e.target.closest('[data-code]'); if (b) $('roomcode').value = b.dataset.code; });
-$('show').addEventListener('click', e => { if (e.target.id === 'play') openGame(); });
+$('show').addEventListener('click', e => { if (e.target.id === 'play') putOn(); });
 
 function fit(){ stage.style.setProperty('--s', Math.min(1, stage.clientWidth / 620, stage.clientHeight / 520)); size3(); }
 addEventListener('resize', fit);
