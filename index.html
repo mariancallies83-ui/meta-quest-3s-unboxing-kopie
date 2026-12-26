@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halden Quad Unboxing</title>
-<meta name="claude:search" content="Interaktives Unboxing eines erfundenen VR-Headsets namens Halden Quad mit vier Linsen. Man dreht die blaue 3D-Verpackung, zieht das Siegel ab, hebt den Deckel und nimmt Headset, Controller und Zubehör einzeln heraus. Danach setzt man das Headset auf und spielt Schattenhalle, ein eigenes 3D-Horrorspiel in Ich-Perspektive: Man stößt sich mit den Armen ab, sammelt Lichtkerne in einer dunklen Halle und flieht vor einem Wesen mit vier glühenden Augen. Auspacken, Unboxing-Simulation, VR-Brille, Gruselspiel.">
+<meta name="claude:search" content="Interaktives Unboxing eines erfundenen VR-Headsets namens Halden Quad mit vier Linsen. Man dreht die blaue 3D-Verpackung, zieht das Siegel ab, hebt den Deckel und nimmt Headset, Controller und Zubehör einzeln heraus. Danach setzt man das Headset auf und spielt Schattenhalle, ein eigenes 3D-Horrorspiel in Ich-Perspektive: Man ist ein Affe ohne Beine, stößt sich mit den Armen ab, sammelt Lichtkerne in einer dunklen Halle und flieht vor einem Wesen mit vier glühenden Augen. Auspacken, Unboxing-Simulation, VR-Brille, Gruselspiel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -259,7 +259,7 @@ footer{color:var(--muted);font-size:.85rem}
         <div class="vig"></div><div class="fear" id="fear"></div>
         <div class="hud"><span id="hK"></span><span id="hM"></span></div>
         <i class="dot"></i>
-        <p class="tip"><span class="d">Maus: umsehen. Klick oder Leertaste: mit der Hand abstoßen, dorthin wo du hinschaust.</span><span class="m">Ziehen: umsehen. Hand-Knöpfe: abstoßen, dorthin wo du hinschaust.</span></p>
+        <p class="tip"><span class="d">Du bist ein Affe ohne Beine. Maus: umsehen. Klick oder Leertaste: mit der Hand abstoßen, dorthin wo du hinschaust.</span><span class="m">Du bist ein Affe ohne Beine. Ziehen: umsehen. Hand-Knöpfe: abstoßen, dorthin wo du hinschaust.</span></p>
         <button class="off" id="off">Headset absetzen</button>
         <button class="hand-btn hb-l" data-hand="0" aria-label="Mit der linken Hand abstoßen">Linke<br>Hand</button>
         <button class="hand-btn hb-r" data-hand="1" aria-label="Mit der rechten Hand abstoßen">Rechte<br>Hand</button>
@@ -433,6 +433,14 @@ const texWall = (x,w) => {
   x.fillStyle = 'rgba(8,8,12,.8)'; x.fillRect(0,0,w,4); x.fillRect(0,0,4,w); x.fillRect(0,w/2,w,3);
   const b = x.createLinearGradient(0,w*.6,0,w); b.addColorStop(0,'rgba(0,0,0,0)'); b.addColorStop(1,'rgba(0,0,0,.5)'); x.fillStyle = b; x.fillRect(0,0,w,w);
 };
+const texFur = (x,w) => {
+  x.fillStyle = '#2a1d14'; x.fillRect(0,0,w,w);
+  for (let i = 0; i < 9000; i++){
+    const px = rnd(w), py = rnd(w), l = 8+rnd(18), a = rnd(.5)-.25, v = rnd();
+    x.strokeStyle = v < .5 ? `rgba(8,5,3,${.3+rnd(.5)})` : `rgba(${95+rnd(60)|0},${62+rnd(40)|0},${38+rnd(25)|0},${.2+rnd(.45)})`;
+    x.lineWidth = .7+rnd(1.1); x.beginPath(); x.moveTo(px,py); x.lineTo(px+a*l, py+l); x.stroke();
+  }
+};
 const texGlow = (x,w) => { const gr = x.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.25,'rgba(255,255,255,.45)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0,0,w,w); };
 
 function cylZ(r1, r2, L, mat){ const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, L, 10), mat); m.rotation.x = Math.PI/2; m.position.z = -L/2; return m; }
@@ -441,8 +449,8 @@ function ball(r, mat, x=0, y=0, z=0){ const m = new THREE.Mesh(new THREE.SphereG
 /* Hand mit Unterarm, Handfläche, vier zweigliedrigen Fingern und Daumen. Finger zeigen nach -z, Handfläche nach -y. */
 function makeHand(sx, skin, sleeve){
   const G = new THREE.Group(), fingers = [];
-  const fore = cylZ(.064, .047, .5, sleeve); fore.position.z = .36; G.add(fore);
-  const cuff = cylZ(.053, .053, .05, sleeve); cuff.position.z = .11; G.add(cuff);
+  const fore = cylZ(.082, .056, .5, sleeve); fore.position.z = .36; G.add(fore);
+  const cuff = cylZ(.06, .05, .07, sleeve); cuff.position.z = .11; G.add(cuff);
   const wrist = ball(.04, skin, 0, 0, .055); wrist.scale.set(1.15,.72,1); G.add(wrist);
   const palm = new THREE.Mesh(new THREE.BoxGeometry(.092,.03,.1), skin); palm.position.z = -.005; G.add(palm);
   const back = ball(.05, skin, 0, .008, -.005); back.scale.set(.95,.38,1.05); G.add(back);
@@ -458,6 +466,7 @@ function makeHand(sx, skin, sleeve){
   const TJ = new THREE.Group(); TJ.position.z = -.042;
   TJ.add(cylZ(.012, .0105, .034, skin), ball(.0125, skin), ball(.0105, skin, 0, 0, -.034));
   TP.add(cylZ(.0135, .0125, .042, skin), ball(.0145, skin), TJ); G.add(TP);
+  G.scale.set(1.3,1.3,1.22);
   G.userData = {sx, fingers, TJ};
   return G;
 }
@@ -534,9 +543,17 @@ function init3(){
   const dust = new THREE.Points(dg, new THREE.PointsMaterial({color:0x9aa3c0, size:.035, transparent:true, opacity:.4, depthWrite:false})); S.add(dust);
   const puff = new THREE.Sprite(new THREE.SpriteMaterial({map:glow, color:0x9a9aa0, transparent:true, opacity:0, depthWrite:false})); S.add(puff);
   const H = makeHunter(glow); S.add(H);
-  const skin = new THREE.MeshStandardMaterial({color:0xc98f6f, roughness:.62}), sleeve = new THREE.MeshStandardMaterial({color:0x1c2029, roughness:.95});
+  const furT = mkTex(512, texFur, 2, 2);
+  const skin = new THREE.MeshStandardMaterial({color:0x15100d, roughness:.82}), sleeve = new THREE.MeshStandardMaterial({map:furT, bumpMap:furT, bumpScale:.006, roughness:1, color:0x8a7a70});
+  /* Affenkörper ohne Beine: Brust und Bauch laufen nach unten aus, sichtbar beim Blick nach unten */
+  const body = new THREE.Group();
+  const torso = new THREE.Mesh(new THREE.SphereGeometry(.36, 30, 22), sleeve); torso.scale.set(1,1.05,.78); body.add(torso);
+  const chest = ball(.2, skin, 0, .03, -.23); chest.scale.set(1.15,1,.4); body.add(chest);
+  for (const sx of [-1,1]){ const sh = ball(.15, sleeve, sx*.33, .16, -.02); body.add(sh); }
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(.3,.5,14), sleeve); tail.rotation.x = Math.PI; tail.position.y = -.52; tail.scale.z = .78; body.add(tail);
+  S.add(body);
   const hands = [-1,1].map(sx => { const h = makeHand(sx, skin, sleeve); C.add(h); return h; });
-  return {R, S, C, cores, H, hands, spot, lamps, dust, puff};
+  return {R, S, C, cores, H, hands, spot, lamps, dust, puff, body};
 }
 function size3(){
   if (!T || GAME.hidden) return; const w = GAME.clientWidth || 1, h = GAME.clientHeight || 1;
@@ -665,6 +682,7 @@ function draw3(dt){
   C.position.set(P.p[0]+(rnd()-.5)*sh, P.p[1]+.25-g.dip+(rnd()-.5)*sh, P.p[2]);
   C.rotation.y = g.yaw; C.rotation.x = g.pitch;
   const rx = Math.cos(g.yaw), rz = -Math.sin(g.yaw); C.rotation.z = clamp(-(P.v[0]*rx+P.v[2]*rz)*.008, -.08, .08);
+  T.body.position.set(P.p[0]+Math.sin(g.yaw)*.12, P.p[1]-.3-g.dip, P.p[2]+Math.cos(g.yaw)*.12); T.body.rotation.y = g.yaw;
   /* Wesen */
   const H = T.H; H.position.set(g.h[0], g.h[1]+Math.sin(g.age*1.7)*.12, g.h[2]); H.lookAt(P.p[0], H.position.y, P.p[2]);
   H.rotation.z = Math.sin(g.age*1.1)*.05;
