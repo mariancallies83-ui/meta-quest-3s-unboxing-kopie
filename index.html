@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halden Quad Unboxing</title>
-<meta name="claude:search" content="Interaktives Unboxing eines erfundenen VR-Headsets namens Halden Quad mit vier Linsen. Man dreht die blaue 3D-Verpackung, zieht das Siegel ab, hebt den Deckel und nimmt Headset, Controller und Zubehör einzeln heraus. Danach setzt man das Headset auf und spielt Schattenhalle, ein eigenes 3D-Horrorspiel in Ich-Perspektive: Man ist ein Affe ohne Beine, stößt sich mit den Armen ab, sammelt Lichtkerne in einer dunklen Halle und flieht vor einem Wesen mit vier glühenden Augen. Auspacken, Unboxing-Simulation, VR-Brille, Gruselspiel.">
+<meta name="claude:search" content="Interaktives Unboxing eines erfundenen VR-Headsets namens Halden Quad mit vier Linsen. Man dreht die blaue 3D-Verpackung, zieht das Siegel ab, hebt den Deckel und nimmt Headset, Controller und Zubehör einzeln heraus. Danach setzt man das Headset auf und spielt Schattenhalle, ein eigenes 3D-Horrorspiel in Ich-Perspektive: Man ist ein Affe ohne Beine, stößt sich mit den Armen ab, sammelt Lichtkerne in einer dunklen Halle und flieht vor einem Wesen mit vier glühenden Augen. Start ist eine Lobby mit einem PC, an dem man Raumcodes eingibt. Auspacken, Unboxing-Simulation, VR-Brille, Gruselspiel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -138,6 +138,20 @@ header p{margin:0;color:var(--muted)}
 .tip{position:absolute;left:120px;right:120px;bottom:10px;margin:0;text-align:center;font-size:.82rem;color:rgba(255,255,255,.75);pointer-events:none}
 .tip .m{display:none}
 .off{position:absolute;left:50%;top:40px;transform:translateX(-50%);border:1px solid rgba(255,255,255,.35);border-radius:99px;background:rgba(13,16,32,.8);color:#fff;font-size:.85rem;padding:5px 12px}
+.usepc{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);border:0;border-radius:12px;background:var(--signal);color:#2a1206;font-weight:600;padding:12px 20px}
+.usepc[hidden]{display:none}
+.term{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));max-height:calc(100% - 24px);overflow:auto;background:#04110a;border:2px solid #2bd47a;border-radius:10px;padding:16px;
+  color:#8dffbf;font-family:ui-monospace,Menlo,Consolas,monospace;display:grid;gap:10px;box-shadow:0 0 40px rgba(43,212,122,.25);cursor:default}
+.term[hidden]{display:none}
+.term h3{margin:0;font-size:1.05rem}.term p{margin:0;font-size:.85rem;color:#5fbf8c}
+.term input{font:inherit;font-size:1.3rem;letter-spacing:.2em;text-transform:uppercase;background:#000;color:#b6ffd6;border:1px solid #2bd47a;border-radius:6px;padding:8px 10px;width:100%}
+.codes{display:grid;gap:6px}
+.codes button{font:inherit;font-size:.85rem;text-align:left;background:none;border:1px dashed #1f8a52;border-radius:6px;color:#8dffbf;padding:6px 8px}
+.codes button b{letter-spacing:.12em}
+.term .row{display:flex;gap:8px;flex-wrap:wrap}
+.term .row button{font:inherit;border-radius:6px;padding:9px 14px;border:1px solid #2bd47a;background:#2bd47a;color:#02140a;font-weight:700}
+.term .row .x{background:none;color:#8dffbf;font-weight:400}
+.end .alt{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:12px;padding:10px 18px}
 .hand-btn{position:absolute;bottom:22px;width:88px;height:88px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:.8rem;line-height:1.15;display:none;touch-action:none}
 .hand-btn:active{background:rgba(255,106,43,.5)}
 .hb-l{left:22px}.hb-r{right:22px}
@@ -259,7 +273,7 @@ footer{color:var(--muted);font-size:.85rem}
         <div class="vig"></div><div class="fear" id="fear"></div>
         <div class="hud"><span id="hK"></span><span id="hM"></span></div>
         <i class="dot"></i>
-        <p class="tip"><span class="d">Du bist ein Affe ohne Beine. Maus: umsehen. Klick oder Leertaste: mit der Hand abstoßen, dorthin wo du hinschaust.</span><span class="m">Du bist ein Affe ohne Beine. Ziehen: umsehen. Hand-Knöpfe: abstoßen, dorthin wo du hinschaust.</span></p>
+        <p class="tip"><span class="d">Maus: umsehen. Klick oder Leertaste: mit der Hand abstoßen, dorthin wo du hinschaust. E: PC benutzen.</span><span class="m">Ziehen: umsehen. Hand-Knöpfe: abstoßen, dorthin wo du hinschaust.</span></p>
         <button class="off" id="off">Headset absetzen</button>
         <button class="hand-btn hb-l" data-hand="0" aria-label="Mit der linken Hand abstoßen">Linke<br>Hand</button>
         <button class="hand-btn hb-r" data-hand="1" aria-label="Mit der rechten Hand abstoßen">Rechte<br>Hand</button>
@@ -267,6 +281,15 @@ footer{color:var(--muted);font-size:.85rem}
           <div class="eyes"><i></i><i></i><i></i><i></i></div>
           <h3 id="endT"></h3><p id="endP"></p>
           <button class="go" id="again">Nochmal versuchen</button>
+          <button class="alt" id="tolobby">Zurück in die Lobby</button>
+        </div>
+        <button class="usepc" id="usepc" hidden>PC benutzen (E)</button>
+        <div class="term" id="term" hidden>
+          <h3>&gt; HALDEN-OS · Lobby-PC</h3>
+          <p>Raumcode eingeben. Jeder Code öffnet eine eigene Halle, derselbe Code immer dieselbe.</p>
+          <input id="roomcode" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Raumcode" placeholder="CODE">
+          <div class="codes" id="codes"></div>
+          <div class="row"><button id="join">Raum betreten</button><button class="x" id="termx">Schließen</button></div>
         </div>
       </div>
     </div>
@@ -375,15 +398,20 @@ $('reset').addEventListener('click', reset);
 
 /* ---------- Schattenhalle: eigenes 3D-Horrorspiel. Ich-Perspektive, Fortbewegung nur über die Arme:
    Der Schlag auf eine Fläche in Reichweite wirft den Körper wie einen Abpraller in Blickrichtung weiter. ---------- */
-const cv = $('cv'), GAME = $('game'), HALF = 14, GRAV = 13, REACH = 3.2, NEED = 6, SLAP = .28;
+const cv = $('cv'), GAME = $('game'), GRAV = 13, REACH = 3.2, SLAP = .28;
 const COARSE = matchMedia('(pointer:coarse)').matches;
-const CRATES = [[0,0,3,3,1.2],[0,0,1.2,1.2,4],[-7,-6,4,2,2],[7,-5,2,5,3],[-8,6,3,3,.8],[-4,9,2,2,1.8],[6,7,5,2,1.5],
-                [10,9,2,2,2.8],[-11,-1,2,6,1.2],[3,-10,6,2,.9],[-2,-11,2,2,2.6],[11,0,2,2,5]];
-const CORES = [[0,4.7,0],[7,3.7,-5],[10,3.5,9],[-2,3.3,-11],[6,2.2,7],[-11,.8,-11]];
-const O = HALF + 2;
-const BOXES = [{a:[-O,-2,-O],b:[O,0,O],k:'floor'}, {a:[-O,0,-O],b:[-HALF,12,O],k:'wall'}, {a:[HALF,0,-O],b:[O,12,O],k:'wall'},
-               {a:[-HALF,0,-O],b:[HALF,12,-HALF],k:'wall'}, {a:[-HALF,0,HALF],b:[HALF,12,O],k:'wall'}, {a:[-O,12,-O],b:[O,13,O],k:'wall'},
-               ...CRATES.map(([x,z,w,d,h]) => ({a:[x-w/2,0,z-d/2], b:[x+w/2,h,z+d/2], k:'crate'}))];
+const CRATES0 = [[0,0,3,3,1.2],[0,0,1.2,1.2,4],[-7,-6,4,2,2],[7,-5,2,5,3],[-8,6,3,3,.8],[-4,9,2,2,1.8],[6,7,5,2,1.5],
+                 [10,9,2,2,2.8],[-11,-1,2,6,1.2],[3,-10,6,2,.9],[-2,-11,2,2,2.6],[11,0,2,2,5]];
+const CORES0 = [[0,4.7,0],[7,3.7,-5],[10,3.5,9],[-2,3.3,-11],[6,2.2,7],[-11,.8,-11]];
+/* Feste Codes mit Besonderheit; jeder andere Code erzeugt aus sich selbst eine eigene Halle */
+const PRESETS = {
+  HALLE:  {text:'die normale Halle'},
+  NEBEL:  {text:'dichter Nebel', fog:.13},
+  FLINK:  {text:'das Wesen ist schneller und wacht früher auf', speed:1.4, wake:3},
+  DUNKEL: {text:'die Deckenlampen sind aus', dark:true}
+};
+const PC = [0, 1.2, -5.2];
+let BOXES = [], CORES = [], ROOM = null;
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const mix = (a,b,k) => a+(b-a)*k;
 const dist = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
@@ -508,7 +536,7 @@ function init3(){
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   const S = new THREE.Scene(); S.background = new THREE.Color(0x030409); S.fog = new THREE.FogExp2(0x030409, .068);
   const C = new THREE.PerspectiveCamera(78, 1, .03, 80); C.rotation.order = 'YXZ'; S.add(C);
-  S.add(new THREE.HemisphereLight(0x4a5478, 0x0b0b10, .55));
+  const hemi = new THREE.HemisphereLight(0x4a5478, 0x0b0b10, .55); S.add(hemi);
   const spot = new THREE.SpotLight(0xe6ecff, 2.6, 30, .58, .6, 1.3);
   spot.position.set(.28,-.18,0); spot.castShadow = true; spot.shadow.mapSize.set(COARSE ? 512 : 1024, COARSE ? 512 : 1024);
   spot.shadow.camera.near = .3; spot.shadow.camera.far = 30; spot.shadow.bias = -.002;
@@ -518,24 +546,6 @@ function init3(){
   const std = (t, extra) => new THREE.MeshStandardMaterial(Object.assign({map:t, bumpMap:t, bumpScale:.03, roughness:.92, metalness:0}, extra));
   const mFloor = std(mkTex(512, texConcrete, 7, 7)), mWallX = std(mkTex(512, texWall, 6, 2)), wood = mkTex(512, texWood);
   const tints = [0xffffff, 0x8fa4ff, 0xd9c7ad, 0x6f86e8];
-  BOXES.forEach((B,i) => {
-    const sz = [0,1,2].map(k => B.b[k]-B.a[k]);
-    const mat = B.k === 'floor' ? mFloor : B.k === 'wall' ? mWallX : std(wood, {color:tints[i%4], bumpScale:.045});
-    const m = new THREE.Mesh(new THREE.BoxGeometry(...sz), mat);
-    m.position.set(...[0,1,2].map(k => (B.a[k]+B.b[k])/2)); m.receiveShadow = true; m.castShadow = B.k === 'crate'; S.add(m);
-  });
-  /* zwei flackernde Deckenlampen */
-  const lamps = [[-6,8,-4],[7,8,6]].map(p => {
-    const L = new THREE.PointLight(0xffd9a0, .9, 20, 2); L.position.set(...p); S.add(L);
-    const bulb = new THREE.Mesh(new THREE.BoxGeometry(.9,.08,.25), new THREE.MeshBasicMaterial({color:0xffe6bd})); bulb.position.set(p[0], p[1]+.3, p[2]); S.add(bulb);
-    const wire = new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,3.7,4), new THREE.MeshBasicMaterial({color:0x111111})); wire.position.set(p[0], p[1]+2.15, p[2]); S.add(wire);
-    return {L, bulb};
-  });
-  const cores = CORES.map(c => {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.2, 1), new THREE.MeshBasicMaterial({color:0xcfe6ff, fog:false}));
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:glow, color:0x6fa8ff, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true}));
-    sp.scale.set(1.9,1.9,1); m.add(sp); m.position.set(...c); S.add(m); return m;
-  });
   /* Staub in der Luft */
   const dg = new THREE.BufferGeometry(), dp = new Float32Array(900*3);
   for (let i = 0; i < 900; i++){ dp[i*3] = rnd(28)-14; dp[i*3+1] = rnd(9); dp[i*3+2] = rnd(28)-14; }
@@ -544,7 +554,7 @@ function init3(){
   const puff = new THREE.Sprite(new THREE.SpriteMaterial({map:glow, color:0x9a9aa0, transparent:true, opacity:0, depthWrite:false})); S.add(puff);
   const H = makeHunter(glow); S.add(H);
   const furT = mkTex(512, texFur, 2, 2);
-  const skin = new THREE.MeshStandardMaterial({color:0x15100d, roughness:.82}), sleeve = new THREE.MeshStandardMaterial({map:furT, bumpMap:furT, bumpScale:.006, roughness:1, color:0x8a7a70});
+  const skin = new THREE.MeshStandardMaterial({color:0x0b0807, roughness:.85}), sleeve = new THREE.MeshStandardMaterial({map:furT, bumpMap:furT, bumpScale:.006, roughness:1, color:0x8a7a70});
   /* Affenkörper ohne Beine: Brust und Bauch laufen nach unten aus, sichtbar beim Blick nach unten */
   const body = new THREE.Group();
   const torso = new THREE.Mesh(new THREE.SphereGeometry(.36, 30, 22), sleeve); torso.scale.set(1,1.05,.78); body.add(torso);
@@ -553,17 +563,94 @@ function init3(){
   const tail = new THREE.Mesh(new THREE.ConeGeometry(.3,.5,14), sleeve); tail.rotation.x = Math.PI; tail.position.y = -.52; tail.scale.z = .78; body.add(tail);
   S.add(body);
   const hands = [-1,1].map(sx => { const h = makeHand(sx, skin, sleeve); C.add(h); return h; });
-  return {R, S, C, cores, H, hands, spot, lamps, dust, puff, body};
+  return {R, S, C, cores:[], H, hands, spot, lamps:[], dust, puff, body, hemi, glow, std, mFloor, mWallX, wood, tints};
 }
 function size3(){
   if (!T || GAME.hidden) return; const w = GAME.clientWidth || 1, h = GAME.clientHeight || 1;
   T.R.setSize(w, h, false); T.C.aspect = w/h; T.C.fov = w < h ? 96 : 78; T.C.updateProjectionMatrix();
 }
-function newGame(){
-  g = {age:0, got:0, over:false, yaw:-Math.PI/4, pitch:-.35, cool:0, arm:0, side:0, beat:0, dip:0, puff:9, sway:[0,0], lastLook:[0,0],
-       p:{p:[-11,.4,11], v:[0,0,0], r:.4, ground:true}, h:[11,1.7,-11], taken:CORES.map(() => false)};
-  T.cores.forEach(m => m.visible = true); $('end').hidden = true; $('fear').style.opacity = 0;
+function seeded(str){
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++){ h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
 }
+function roomFor(code){
+  const pre = PRESETS[code] || {};
+  const R = {code, half:14, h:12, fog:pre.fog || .068, speed:pre.speed || 1, wake:pre.wake || 6, dark:!!pre.dark,
+             spawn:[-11,.4,11], yaw:-Math.PI/4, hunter:[11,1.7,-11], lamps:[[-6,8,-4],[7,8,6]], crates:CRATES0, cores:CORES0};
+  if (PRESETS[code]) return R;
+  const r = seeded(code), far = (x,z,q) => Math.hypot(x-q[0], z-q[2]) > 4;
+  R.crates = []; R.cores = [];
+  for (let i = 0; i < 40 && R.crates.length < 13; i++){
+    const x = r()*24-12, z = r()*24-12, tall = R.crates.length === 0;
+    if (!far(x,z,R.spawn) || !far(x,z,R.hunter)) continue;
+    R.crates.push([+x.toFixed(1), +z.toFixed(1), +(1.5+r()*3.5).toFixed(1), +(1.5+r()*3.5).toFixed(1), +(tall ? 4.5 : .8+r()*2.4).toFixed(1)]);
+  }
+  const inBox = (x,y,z) => R.crates.some(c => Math.abs(x-c[0]) < c[2]/2+.3 && Math.abs(z-c[1]) < c[3]/2+.3 && y < c[4]+.3);
+  for (const c of R.crates){ if (R.cores.length < 5 && !inBox(c[0], c[4]+.7, c[1])) R.cores.push([c[0], c[4]+.7, c[1]]); }
+  for (let i = 0; i < 60 && R.cores.length < 6; i++){ const x = r()*22-11, z = r()*22-11; if (!inBox(x,.8,z) && far(x,z,R.spawn)) R.cores.push([+x.toFixed(1), .8, +z.toFixed(1)]); }
+  R.lamps = [[r()*16-8, 8, r()*16-8], [r()*16-8, 8, r()*16-8]];
+  return R;
+}
+const lobbyDef = () => ({lobby:true, code:null, half:6, h:5, fog:.02, speed:0, wake:1e9, spawn:[0,.4,3], yaw:0, hunter:[0,-60,0],
+  lamps:[[0,4,0]], crates:[[PC[0],PC[2],2.6,.9,.85],[-4,3.5,1.6,1.6,1],[4.2,2,1.2,1.2,1.8],[4.2,-3.5,1.4,1.4,.7]], cores:[]});
+function buildRoom(D){
+  const {S} = T, O = D.half+2, G = new THREE.Group();
+  if (T.room){ S.remove(T.room); T.room.traverse(o => o.geometry && o.geometry.dispose()); }
+  BOXES = [{a:[-O,-2,-O],b:[O,0,O],k:'floor'}, {a:[-O,0,-O],b:[-D.half,D.h,O],k:'wall'}, {a:[D.half,0,-O],b:[O,D.h,O],k:'wall'},
+           {a:[-D.half,0,-O],b:[D.half,D.h,-D.half],k:'wall'}, {a:[-D.half,0,D.half],b:[D.half,D.h,O],k:'wall'}, {a:[-O,D.h,-O],b:[O,D.h+1,O],k:'wall'},
+           ...D.crates.map(([x,z,w,d,h]) => ({a:[x-w/2,0,z-d/2], b:[x+w/2,h,z+d/2], k:'crate'}))];
+  CORES = D.cores;
+  const crateMats = T.tints.map(c => T.std(T.wood, {color:c, bumpScale:.045}));
+  BOXES.forEach((B,i) => {
+    const sz = [0,1,2].map(k => B.b[k]-B.a[k]);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(...sz), B.k === 'floor' ? T.mFloor : B.k === 'wall' ? T.mWallX : crateMats[i%4]);
+    m.position.set(...[0,1,2].map(k => (B.a[k]+B.b[k])/2)); m.receiveShadow = true; m.castShadow = B.k === 'crate'; G.add(m);
+  });
+  T.lamps = D.lamps.map(p => {
+    const base = D.dark ? 0 : D.lobby ? 1.5 : .9, L = new THREE.PointLight(0xffd9a0, base, 20, 2); L.position.set(...p); G.add(L);
+    const bulb = new THREE.Mesh(new THREE.BoxGeometry(.9,.08,.25), new THREE.MeshBasicMaterial({color:0xffe6bd})); bulb.position.set(p[0], p[1]+.3, p[2]); G.add(bulb);
+    return {L, bulb, base, steady:!!D.lobby};
+  });
+  T.cores = CORES.map(c => {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.2, 1), new THREE.MeshBasicMaterial({color:0xcfe6ff, fog:false}));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:T.glow, color:0x6fa8ff, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true}));
+    sp.scale.set(1.9,1.9,1); m.add(sp); m.position.set(...c); G.add(m); return m;
+  });
+  if (D.lobby){
+    /* Lobby-PC auf dem Tisch: Bildschirm mit Raumcodes, Rechner, Tastatur */
+    const plastic = new THREE.MeshStandardMaterial({color:0x202228, roughness:.6});
+    const scr = mkTex(512, (x,w) => {
+      x.fillStyle = '#04110a'; x.fillRect(0,0,w,w); x.fillStyle = '#8dffbf'; x.font = '700 44px monospace'; x.fillText('> HALDEN-OS', 30, 80);
+      x.font = '30px monospace'; x.fillText('LOBBY · RAUMCODES', 30, 140);
+      Object.keys(PRESETS).forEach((k,i) => x.fillText('  ' + k, 30, 205+i*44));
+      x.fillText('  … oder eigener Code', 30, 205+4*44); x.fillStyle = '#ff6a2b'; x.font = '700 34px monospace'; x.fillText('[E] PC BENUTZEN', 30, 460);
+    });
+    const mon = new THREE.Mesh(new THREE.BoxGeometry(1.1,.72,.07), plastic); mon.position.set(PC[0], 1.42, PC[2]-.15); G.add(mon);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(1,.62), new THREE.MeshBasicMaterial({map:scr, fog:false})); face.position.set(PC[0], 1.42, PC[2]-.11); G.add(face);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(.3,.22,.2), plastic); foot.position.set(PC[0], .96, PC[2]-.15); G.add(foot);
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(.25,.55,.5), plastic); tower.position.set(PC[0]+.95, 1.12, PC[2]-.05); tower.castShadow = true; G.add(tower);
+    const led = new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.01), new THREE.MeshBasicMaterial({color:0x2bd47a})); led.position.set(PC[0]+.95, 1.3, PC[2]+.205); G.add(led);
+    const kb = new THREE.Mesh(new THREE.BoxGeometry(.6,.03,.2), plastic); kb.position.set(PC[0], .87, PC[2]+.2); G.add(kb);
+    const pl = new THREE.PointLight(0x4dffa0, .7, 5, 2); pl.position.set(PC[0], 1.4, PC[2]+.5); G.add(pl);
+  }
+  S.add(G); T.room = G; S.fog.density = D.fog; T.hemi.intensity = D.lobby ? .95 : D.dark ? .4 : .55; T.H.visible = !D.lobby;
+}
+function enter(code){
+  ROOM = code == null ? lobbyDef() : roomFor(code); buildRoom(ROOM);
+  g = {mode:ROOM.lobby ? 'lobby' : 'hall', paused:false, age:0, got:0, over:false, yaw:ROOM.yaw, pitch:-.3, cool:0, arm:0, side:0, beat:0, dip:0, puff:9, sway:[0,0], lastLook:[ROOM.yaw,-.3], near:0,
+       p:{p:[...ROOM.spawn], v:[0,0,0], r:.4, ground:true}, h:[...ROOM.hunter], taken:CORES.map(() => false)};
+  $('end').hidden = true; $('term').hidden = true; $('usepc').hidden = true; $('fear').style.opacity = 0;
+  if (SND) SND.growl.gain.value = 0;
+}
+const cleanCode = v => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+function openTerm(){
+  if (!g || g.mode !== 'lobby' || !$('term').hidden) return;
+  g.paused = true; document.exitPointerLock?.(); $('term').hidden = false; $('usepc').hidden = true;
+  if (!COARSE) $('roomcode').focus();
+}
+function closeTerm(){ $('term').hidden = true; if (g) g.paused = false; }
+function join(){ enter(cleanCode($('roomcode').value) || 'HALLE'); }
 function collide(e){
   e.ground = false;
   for (const B of BOXES){
@@ -591,7 +678,7 @@ function raycast(o, d, max){
 }
 const viewDir = () => [-Math.sin(g.yaw)*Math.cos(g.pitch), Math.sin(g.pitch), -Math.cos(g.yaw)*Math.cos(g.pitch)];
 function slap(side){
-  if (!g || g.over || g.cool > 0) return;
+  if (!g || g.over || g.paused || g.cool > 0) return;
   g.cool = .2; g.arm = SLAP; g.side = side === 0 || side === 1 ? side : g.side ^ 1;
   const d = viewDir(), P = g.p, o = [P.p[0], P.p[1]+.25, P.p[2]], hit = raycast(o, d, REACH);
   if (!hit) return;
@@ -644,10 +731,11 @@ function finish(won){
   g.over = true; document.exitPointerLock?.(); if (SND) SND.growl.gain.value = 0;
   $('end').hidden = false; $('end').classList.toggle('lost', !won);
   $('endT').textContent = won ? 'Du bist raus.' : 'Es hat dich.';
-  $('endP').textContent = won ? `Alle ${NEED} Lichtkerne in ${Math.round(g.age)} Sekunden.` : `${g.got} von ${NEED} Lichtkernen gesammelt.`;
+  $('endP').textContent = won ? `Raum ${ROOM.code}: alle ${CORES.length} Lichtkerne in ${Math.round(g.age)} Sekunden.` : `Raum ${ROOM.code}: ${g.got} von ${CORES.length} Lichtkernen gesammelt.`;
   if (won) tone(520, .5, .2, 'sine', 1040); else { tone(340, .9, .45, 'sawtooth', 60); thud(.9, 900); navigator.vibrate?.([80,40,200]); }
 }
 function step3(dt){
+  if (g.paused) return;
   const P = g.p; g.age += dt; g.cool -= dt; g.arm = Math.max(0, g.arm-dt); g.puff += dt;
   g.yaw += ((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2*dt;
   g.pitch = clamp(g.pitch + ((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*1.6*dt, -1.5, 1.5);
@@ -659,9 +747,10 @@ function step3(dt){
   g.dip *= Math.exp(-9*dt);
   /* Das Wesen schwebt auf dich zu, auch durch Kisten, dort aber langsamer */
   const h = g.h, d = dist(h, P.p);
-  if (g.age > 6){
+  const awake = g.mode === 'hall' && g.age > ROOM.wake;
+  if (awake){
     const inside = BOXES.some(B => B.k === 'crate' && [0,1,2].every(i => h[i] > B.a[i] && h[i] < B.b[i]));
-    const sp = (2.4 + .45*g.got) * (inside ? .45 : 1), dx = P.p[0]-h[0], dz = P.p[2]-h[2], l = Math.hypot(dx,dz) || 1;
+    const sp = (2.4 + .45*g.got) * ROOM.speed * (inside ? .45 : 1), dx = P.p[0]-h[0], dz = P.p[2]-h[2], l = Math.hypot(dx,dz) || 1;
     h[0] += dx/l*sp*dt; h[2] += dz/l*sp*dt;
     const ty = Math.max(1.7, P.p[1]+.5); h[1] += clamp(ty-h[1], -1.1*dt, 1.1*dt);
     if (d < 1) return finish(false);
@@ -669,13 +758,19 @@ function step3(dt){
   CORES.forEach((c,i) => {
     if (!g.taken[i] && dist(c, P.p) < 1){ g.taken[i] = true; T.cores[i].visible = false; g.got++; tone(880, .3, .2, 'sine', 1320); }
   });
-  if (g.got >= NEED) return finish(true);
-  g.near = g.age > 6 ? clamp(1-d/11, 0, 1) : 0;
+  if (CORES.length && g.got >= CORES.length) return finish(true);
+  g.near = awake ? clamp(1-d/11, 0, 1) : 0;
   g.beat -= dt;
-  if (g.age > 6 && g.beat <= 0){ g.beat = clamp(d/14, .28, 1.3); tone(52, .17, clamp(.55-d/40, .08, .55)); if (d < 6) navigator.vibrate?.(20); }
+  if (awake && g.beat <= 0){ g.beat = clamp(d/14, .28, 1.3); tone(52, .17, clamp(.55-d/40, .08, .55)); if (d < 6) navigator.vibrate?.(20); }
   if (SND) SND.growl.gain.value = g.near*g.near*.22;
-  $('hK').textContent = `Lichtkerne ${g.got}/${NEED}`;
-  $('hM').textContent = g.age < 6 ? `Sammle ${NEED} Lichtkerne. Noch schläft es.` : d < 5 ? 'Es ist direkt bei dir.' : d < 10 ? 'Es kommt näher.' : 'Es ist wach.';
+  if (g.mode === 'lobby'){
+    const nearPc = Math.hypot(P.p[0]-PC[0], P.p[2]-PC[2]) < 3.4;
+    $('usepc').hidden = !nearPc; $('hK').textContent = 'Lobby';
+    $('hM').textContent = nearPc ? 'Der PC nimmt Raumcodes an.' : 'Stoß dich zum PC und gib einen Raumcode ein.';
+  } else {
+    $('hK').textContent = `Raum ${ROOM.code} · Lichtkerne ${g.got}/${CORES.length}`;
+    $('hM').textContent = !awake ? `Sammle ${CORES.length} Lichtkerne. Noch schläft es.` : d < 5 ? 'Es ist direkt bei dir.' : d < 10 ? 'Es kommt näher.' : 'Es ist wach.';
+  }
 }
 function draw3(dt){
   const P = g.p, C = T.C, n = g.near || 0, sh = n*n*.03;
@@ -691,7 +786,7 @@ function draw3(dt){
   T.cores.forEach((m,i) => { m.rotation.y = g.age*1.5; m.rotation.x = g.age; m.position.y = CORES[i][1]+Math.sin(g.age*2+i)*.08; });
   /* Licht: Taschenlampe flackert in der Nähe des Wesens, Deckenlampen zucken */
   T.spot.intensity = 2.6*(n > .25 && rnd() < n*.35 ? .25+rnd(.5) : 1);
-  T.lamps.forEach((l,i) => { const on = Math.sin(g.age*(7+i*3))+Math.sin(g.age*(13.7+i)) > -1.55 ? 1 : .08; l.L.intensity = .9*on; l.bulb.material.color.setScalar(.15+.85*on); });
+  T.lamps.forEach((l,i) => { const on = !l.base ? 0 : l.steady || Math.sin(g.age*(7+i*3))+Math.sin(g.age*(13.7+i)) > -1.55 ? 1 : .08; l.L.intensity = l.base*on; l.bulb.material.color.setScalar(.12+.88*on); });
   T.dust.position.y = Math.sin(g.age*.2)*.3;
   const pk = clamp(g.puff/.45, 0, 1); T.puff.material.opacity = (1-pk)*.45; T.puff.scale.setScalar(.25+pk*1.1);
   $('fear').style.opacity = (n*n*.9).toFixed(2);
@@ -728,7 +823,7 @@ function openGame(){
     const pr = fs && fs.call(GAME, {navigationUI:'hide'});
     pr?.then?.(() => screen.orientation?.lock?.('landscape')?.catch?.(() => {}))?.catch?.(() => {});
   } catch (_) {}
-  size3(); newGame(); lastT = 0; raf = requestAnimationFrame(loop);
+  size3(); enter(null); lastT = 0; raf = requestAnimationFrame(loop);
 }
 function closeGame(){
   if (GAME.hidden) return;
@@ -769,13 +864,22 @@ document.addEventListener('mousemove', e => {
   g.yaw -= e.movementX*.0025; g.pitch = clamp(g.pitch - e.movementY*.0025, -1.5, 1.5);
 });
 addEventListener('keydown', e => {
-  if (!g) return;
+  if (!g || g.paused) return;
+  if (e.code === 'KeyE') return openTerm();
   if (e.code === 'Space'){ e.preventDefault(); slap(); }
   if (e.key.startsWith('Arrow')){ e.preventDefault(); keys[e.key] = true; }
 });
 addEventListener('keyup', e => { keys[e.key] = false; });
 $('off').addEventListener('click', closeGame);
-$('again').addEventListener('click', () => { newGame(); audioOn(); });
+$('again').addEventListener('click', () => { enter(ROOM.code); audioOn(); });
+$('tolobby').addEventListener('click', () => enter(null));
+$('usepc').addEventListener('click', openTerm);
+$('join').addEventListener('click', join);
+$('termx').addEventListener('click', closeTerm);
+$('roomcode').addEventListener('input', e => { e.target.value = cleanCode(e.target.value); });
+$('roomcode').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') join(); if (e.key === 'Escape') closeTerm(); });
+$('codes').innerHTML = Object.entries(PRESETS).map(([k,v]) => `<button data-code="${k}"><b>${k}</b> · ${v.text}</button>`).join('');
+$('codes').addEventListener('click', e => { const b = e.target.closest('[data-code]'); if (b) $('roomcode').value = b.dataset.code; });
 $('show').addEventListener('click', e => { if (e.target.id === 'play') openGame(); });
 
 function fit(){ stage.style.setProperty('--s', Math.min(1, stage.clientWidth / 620, stage.clientHeight / 520)); size3(); }
